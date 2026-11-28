@@ -18,7 +18,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         Skip to content
       </a>
       <div className="on-dark bg-obsidian py-2.5 text-center">
-        <p className="label text-sandstone/90">{announcement.text}</p>
+        <p className="label truncate px-4 text-[0.58rem] tracking-[0.16em] text-sandstone/85 sm:text-[0.65rem] sm:tracking-label">{announcement.text}</p>
       </div>
       <Header />
       <main id="main">{children}</main>

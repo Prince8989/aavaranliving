@@ -8,7 +8,7 @@ export function ProductCard({ product, priority = false, index = 0 }: { product:
   return (
     <article className="group" data-testid="product-card">
       <Link href={`/products/${product.slug}`} className="block">
-        <div className="relative aspect-[3/4] overflow-hidden bg-sandstone">
+        <div className="relative aspect-[4/5] overflow-hidden bg-bone">
           {product.image ? (
             <>
               <Image
@@ -39,18 +39,22 @@ export function ProductCard({ product, priority = false, index = 0 }: { product:
             <span className="label absolute right-3 top-3 bg-obsidian/85 px-2.5 py-1 text-[0.6rem] text-ivory">Enquire</span>
           )}
         </div>
-        <div className="mt-4 space-y-1">
-          {product.collection && <p className="label text-[0.6rem] text-walnut">{product.collection}</p>}
-          <h3 className="font-serif text-xl leading-snug transition-colors group-hover:text-walnut">{product.name}</h3>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-muted">
-            <span>{product.sizeLabel}</span>
-            <span className="text-ink">
-              {product.fromPrice != null
-                ? `${product.sizeLabel?.includes("sizes") ? "From " : ""}${formatMoney(product.fromPrice, product.currency)}`
-                : "Price on request"}
-            </span>
+        <div className="mt-5 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            {product.collection && <p className="label text-[0.58rem] text-walnut">{product.collection}</p>}
+            <h3 className="mt-1.5 font-serif text-[1.65rem] leading-tight">
+              <span className="link-draw">{product.name}</span>
+            </h3>
+            <p className="mt-1 text-sm text-muted">
+              {product.sizeLabel}
+              {!product.available && " · Currently unavailable"}
+            </p>
           </div>
-          <p className="text-xs text-muted">{product.available ? "Available" : "Currently unavailable"}</p>
+          <p className="shrink-0 pt-5 text-sm">
+            {product.fromPrice != null
+              ? `${product.sizeLabel?.includes("sizes") ? "From " : ""}${formatMoney(product.fromPrice, product.currency)}`
+              : "Price on request"}
+          </p>
         </div>
       </Link>
     </article>
@@ -59,7 +63,7 @@ export function ProductCard({ product, priority = false, index = 0 }: { product:
 
 export function ProductGrid({ products }: { products: ProductCardData[] }) {
   return (
-    <div className="grid grid-cols-1 gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-x-6 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
       {products.map((p, i) => (
         <ProductCard key={p.id} product={p} index={i} priority={i < 2} />
       ))}

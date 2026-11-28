@@ -9,7 +9,7 @@ test("1. homepage loads with brand content and featured products", async ({ page
   await expect(page).toHaveTitle(/AAVARAN/);
   await expect(page.getByRole("heading", { level: 1, name: "Where Heritage Finds Home." })).toBeVisible();
   await expect(page.getByText("Not Simply Made for a Room. Made to Belong.")).toBeVisible();
-  await expect(page.getByTestId("product-card")).toHaveCount(4);
+  await expect(page.getByTestId("featured-product")).toHaveCount(3);
 });
 
 test("2. primary navigation works", async ({ page }) => {
@@ -34,7 +34,8 @@ test("4. search works", async ({ page }) => {
   await page.getByLabel("Search carpets").fill("indigo");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/search\?q=indigo/);
-  await expect(page.getByTestId("result-count")).toHaveText("2 carpets");
+  // Two sample carpets plus Neel ("indigo" in its description).
+  await expect(page.getByTestId("result-count")).toHaveText("3 carpets");
 });
 
 test("5–7. product page, add to bag, and quantity update", async ({ page }) => {

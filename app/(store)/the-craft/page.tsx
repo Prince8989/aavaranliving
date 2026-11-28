@@ -1,6 +1,15 @@
 import type { Metadata } from "next";
 import { getContent } from "@/lib/content";
+import Image from "next/image";
 import { Motif } from "@/components/ui/Motif";
+
+// Real photography only where it shows the technique described; other techniques keep the neutral motif.
+const PHOTOS: Record<string, { url: string; alt: string }> = {
+  Materials: { url: "/catalogue/neel-texture.webp", alt: "Close-up of New Zealand wool pile in blue and ivory" },
+  "Hand-tufting": { url: "/catalogue/agni-texture-edge.webp", alt: "The bound edge and backing of a hand-tufted carpet" },
+  "Texture & finish": { url: "/catalogue/agni-texture-pile.webp", alt: "Dense, evenly sheared wool pile where red meets black" },
+  "The mark of the hand": { url: "/catalogue/neel-hand-finishing.webp", alt: "An artisan trimming a carpet by hand with shears" },
+};
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
@@ -49,9 +58,15 @@ export default async function CraftPage() {
         {SECTIONS.map((s, i) => (
           <Reveal key={s.title}>
             <div className={`grid items-center gap-12 lg:grid-cols-2 ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
-              <Motif className="aspect-[4/3] w-full" tone={i % 3 === 0 ? "dark" : i % 3 === 1 ? "walnut" : "light"} seed={i + 11} label={`${s.title} — photography forthcoming`} />
+              {PHOTOS[s.title] ? (
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-bone">
+                  <Image src={PHOTOS[s.title].url} alt={PHOTOS[s.title].alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+                </div>
+              ) : (
+                <Motif className="aspect-[4/3] w-full" tone={i % 3 === 0 ? "dark" : i % 3 === 1 ? "walnut" : "light"} seed={i + 11} label={`${s.title} — photography forthcoming`} />
+              )}
               <div className="lg:px-8">
-                <p className="font-serif text-5xl text-gold">0{i + 1}</p>
+                <p className="numeral">0{i + 1}</p>
                 <h2 className="mt-4 font-serif text-4xl">{s.title}</h2>
                 <p className="mt-6 text-[1.0625rem] leading-relaxed text-muted">{s.text}</p>
               </div>

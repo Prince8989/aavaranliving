@@ -1,5 +1,15 @@
 import type { ReactNode } from "react";
 
+/** Small uppercase label preceded by a short hairline. */
+export function Eyebrow({ children, dark = false, className = "" }: { children: ReactNode; dark?: boolean; className?: string }) {
+  return (
+    <p className={`label flex items-center gap-4 ${dark ? "text-gold" : "text-walnut"} ${className}`}>
+      <span aria-hidden="true" className={`h-px w-8 ${dark ? "bg-gold/60" : "bg-walnut/50"}`} />
+      {children}
+    </p>
+  );
+}
+
 export function SectionHeading({
   eyebrow,
   title,
@@ -15,11 +25,12 @@ export function SectionHeading({
   dark?: boolean;
   as?: "h1" | "h2";
 }) {
+  const center = align === "center";
   return (
-    <div className={`${align === "center" ? "mx-auto text-center" : ""} max-w-3xl`}>
-      {eyebrow && <p className={`label mb-5 ${dark ? "text-gold" : "text-walnut"}`}>{eyebrow}</p>}
-      <Tag className={`text-4xl leading-[1.1] sm:text-5xl lg:text-[3.5rem] ${dark ? "text-ivory" : "text-ink"}`}>{title}</Tag>
-      {intro && <div className={`mt-6 text-[1.0625rem] leading-relaxed ${dark ? "text-sandstone/90" : "text-muted"}`}>{intro}</div>}
+    <div className={`${center ? "mx-auto text-center" : ""} max-w-3xl`}>
+      {eyebrow && <Eyebrow dark={dark} className={`mb-6 ${center ? "justify-center" : ""}`}>{eyebrow}</Eyebrow>}
+      <Tag className={`text-display-sm ${dark ? "text-ivory" : "text-ink"}`}>{title}</Tag>
+      {intro && <div className={`mt-7 text-[1.0625rem] leading-[1.8] ${center ? "mx-auto max-w-2xl" : "max-w-xl"} ${dark ? "text-sandstone/85" : "text-muted"}`}>{intro}</div>}
     </div>
   );
 }

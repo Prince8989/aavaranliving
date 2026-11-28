@@ -215,3 +215,45 @@ export const getCollections = cache(async () =>
 export const getCollectionBySlug = cache(async (slug: string) =>
   db.collection.findFirst({ where: { slug, isPublished: true } })
 );
+
+/** Published collections that currently hold at least one visible product, with that count. */
+export const getCollectionsWithProducts = cache(async () => {
+  const rows = await db.collection.findMany({
+    where: { isPublished: true },
+    orderBy: { sortOrder: "asc" },
+    include: { _count: { select: { products: { where: { product: visibleProductWhere() } } } } },
+  });
+  return rows.filter((c) => c._count.products > 0).map(({ _count, ...c }) => ({ ...c, productCount: _count.products }));
+});
+
+/** Featured products with the extra detail needed for editorial presentation on the home page. */
+export async function getShowcaseProducts(currency: Currency, limit = 3) {
+  const products = await db.product.findMany({
+    where: { ...visibleProductWhere(), featured: true },
+    include: {
+      images: { orderBy: { sortOrder: "asc" } },
+      variants: { where: { isActive: true }, orderBy: { sortOrder: "asc" }, include: { prices: true } },
+      collections: { include: { collection: { select: { slug: true, name: true } } } },
+    },
+    orderBy: [{ featuredRank: "asc" }, { createdAt: "desc" }],
+    take: limit,
+  });
+  return products.map((p) => {
+    const prices = p.variants.map((v) => v.prices.find((x) => x.currency === currency)?.amount).filter((a): a is number => a != null);
+    return {
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      description: p.description,
+      colour: p.colour,
+      construction: p.construction,
+      material: p.material,
+      collection: p.collections[0]?.collection.name ?? null,
+      images: p.images.map((i) => ({ url: i.url, alt: i.alt, kind: i.kind })),
+      sizeLabel: p.variants.length === 1 ? p.variants[0].label : p.variants.length > 1 ? `${p.variants.length} sizes` : null,
+      fromPrice: prices.length ? Math.min(...prices) : null,
+      multiplePrices: new Set(prices).size > 1,
+      currency,
+    };
+  });
+}

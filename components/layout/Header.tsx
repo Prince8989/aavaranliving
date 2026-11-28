@@ -10,15 +10,19 @@ import { useCart } from "@/components/cart/CartProvider";
 function Logo({ light }: { light?: boolean }) {
   return (
     <Link href="/" className="group flex flex-col items-center leading-none" aria-label="AAVARAN — home">
-      <span className={`font-serif text-[1.65rem] tracking-[0.32em] sm:text-3xl ${light ? "text-ivory" : "text-ink"}`}>AAVARAN</span>
-      <span className={`mt-1 text-[0.55rem] uppercase tracking-[0.35em] ${light ? "text-gold" : "text-walnut"}`}>A House of Matrikava Global</span>
+      <span className={`font-serif text-[1.55rem] font-medium tracking-[0.42em] transition-colors duration-500 sm:text-[1.8rem] ${light ? "text-ivory" : "text-ink"}`}>
+        AAVARAN
+      </span>
+      <span className={`mt-1.5 hidden text-[0.5rem] uppercase tracking-[0.42em] transition-colors duration-500 sm:block ${light ? "text-gold" : "text-walnut/80"}`}>
+        A House of Matrikava Global
+      </span>
     </Link>
   );
 }
 
 function Icon({ d, label }: { d: string; label: string }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true" focusable="false">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden="true" focusable="false">
       <title>{label}</title>
       <path d={d} />
     </svg>
@@ -58,7 +62,7 @@ export function Header() {
   return (
     <header
       className={`sticky top-0 z-40 transition-colors duration-500 ${
-        overlay ? "on-dark border-b border-transparent bg-transparent" : "border-b border-ink/10 bg-ivory/95 backdrop-blur"
+        overlay ? "on-dark border-b border-ivory/15 bg-transparent" : "border-b border-ink/[0.08] bg-ivory/90 backdrop-blur-md"
       }`}
     >
       <div className="container-site grid h-20 grid-cols-[1fr_auto_1fr] items-center">
@@ -67,13 +71,13 @@ export function Header() {
             <Icon d={ICONS.menu} label="Menu" />
           </button>
           <nav aria-label="Primary" className="hidden lg:block">
-            <ul className="flex gap-7">
+            <ul className="flex gap-9">
               {NAV.slice(1, 5).map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     aria-current={pathname === item.href ? "page" : undefined}
-                    className={`label transition-colors ${overlay ? "text-ivory/90 hover:text-gold" : "text-ink/80 hover:text-walnut"} aria-[current=page]:underline aria-[current=page]:underline-offset-8`}
+                    className={`label link-draw transition-colors ${overlay ? "text-ivory/90 hover:text-ivory" : "text-ink/75 hover:text-ink"}`}
                   >
                     {item.label}
                   </Link>
@@ -87,10 +91,14 @@ export function Header() {
 
         <div className="flex items-center justify-end gap-1 sm:gap-2">
           <nav aria-label="Secondary" className="mr-4 hidden xl:block">
-            <ul className="flex gap-7">
+            <ul className="flex gap-9">
               {NAV.slice(5).map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={`label transition-colors ${overlay ? "text-ivory/90 hover:text-gold" : "text-ink/80 hover:text-walnut"}`}>
+                  <Link
+                    href={item.href}
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    className={`label link-draw transition-colors ${overlay ? "text-ivory/90 hover:text-ivory" : "text-ink/75 hover:text-ink"}`}
+                  >
                     {item.label}
                   </Link>
                 </li>
@@ -109,7 +117,7 @@ export function Header() {
           <button type="button" className={`${iconBtn} relative`} onClick={open} aria-label={`Shopping bag, ${cart.count} item${cart.count === 1 ? "" : "s"}`} data-testid="bag-button">
             <Icon d={ICONS.bag} label="Bag" />
             {cart.count > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-walnut px-1 text-[0.6rem] text-ivory" aria-hidden="true">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[0.6rem] font-medium text-obsidian" aria-hidden="true">
                 {cart.count}
               </span>
             )}
@@ -121,22 +129,22 @@ export function Header() {
       <dialog ref={menuRef} className="drawer from-left" aria-label="Menu" onClick={(e) => e.target === e.currentTarget && menuRef.current?.close()}>
         <div className="flex h-full flex-col px-8 py-6">
           <div className="flex items-center justify-between">
-            <span className="font-serif text-2xl tracking-[0.3em]">AAVARAN</span>
+            <span className="font-serif text-2xl tracking-[0.4em]">AAVARAN</span>
             <button type="button" className="p-2 text-2xl" aria-label="Close menu" onClick={() => menuRef.current?.close()}>
               ×
             </button>
           </div>
           <nav aria-label="Mobile" className="mt-12">
-            <ul className="space-y-6">
+            <ul className="space-y-5">
               {NAV.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="font-serif text-3xl" aria-current={pathname === item.href ? "page" : undefined}>
+                  <Link href={item.href} className="font-serif text-[2.1rem] leading-none transition-colors hover:text-walnut" aria-current={pathname === item.href ? "page" : undefined}>
                     {item.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href="/account" className="font-serif text-3xl">
+                <Link href="/account" className="font-serif text-[2.1rem] leading-none transition-colors hover:text-walnut">
                   Account
                 </Link>
               </li>

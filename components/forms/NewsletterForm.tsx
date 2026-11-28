@@ -3,7 +3,7 @@
 import { useActionState, useId } from "react";
 import { subscribeNewsletter, type FormState } from "@/app/actions/forms";
 
-export function NewsletterForm({ dark = false }: { dark?: boolean }) {
+export function NewsletterForm({ dark = false, title = "Letters from AAVARAN" }: { dark?: boolean; title?: string | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(subscribeNewsletter, { ok: false });
   const uid = useId();
   const emailId = `nl-email-${uid}`;
@@ -18,7 +18,7 @@ export function NewsletterForm({ dark = false }: { dark?: boolean }) {
 
   return (
     <form action={action} noValidate>
-      <h2 className={`label mb-3 ${dark ? "text-gold" : "text-walnut"}`}>Letters from AAVARAN</h2>
+      {title ? <h2 className={`label mb-3 ${dark ? "text-gold" : "text-walnut"}`}>{title}</h2> : <span className="sr-only">Newsletter sign-up</span>}
       <div className="flex border-b border-current/40">
         <label htmlFor={emailId} className="sr-only">
           Email address
