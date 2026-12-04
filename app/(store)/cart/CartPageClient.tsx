@@ -4,8 +4,9 @@ import { useCart } from "@/components/cart/CartProvider";
 import { CartLines } from "@/components/cart/CartSummary";
 import { CheckoutPanel } from "@/components/cart/CheckoutPanel";
 import { ButtonLink } from "@/components/ui/Button";
+import type { Currency, PaymentProvider } from "@/lib/generated/prisma/enums";
 
-export function CartPageClient({ userEmail }: { userEmail: string | null }) {
+export function CartPageClient({ userEmail, providers }: { userEmail: string | null; providers: Record<Currency, PaymentProvider> }) {
   const { cart, error } = useCart();
   if (cart.lines.length === 0) {
     return (
@@ -27,7 +28,7 @@ export function CartPageClient({ userEmail }: { userEmail: string | null }) {
         )}
         <CartLines />
       </div>
-      <CheckoutPanel userEmail={userEmail} />
+      <CheckoutPanel userEmail={userEmail} providers={providers} />
     </div>
   );
 }

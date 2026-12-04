@@ -52,10 +52,11 @@ describe("payment provider routing", () => {
     process.env = { ...original };
   });
 
-  it("routes INR to Razorpay and international currencies to Stripe by default", () => {
+  it("routes every currency to Razorpay by default", () => {
     delete process.env.PAYMENT_ROUTING;
-    expect(providerForCurrency("USD")).toBe("STRIPE");
-    expect(providerForCurrency("EUR")).toBe("STRIPE");
+    expect(providerForCurrency("USD")).toBe("RAZORPAY");
+    expect(providerForCurrency("GBP")).toBe("RAZORPAY");
+    expect(providerForCurrency("EUR")).toBe("RAZORPAY");
     expect(providerForCurrency("INR")).toBe("RAZORPAY");
   });
 
@@ -63,7 +64,7 @@ describe("payment provider routing", () => {
     process.env.PAYMENT_ROUTING = "USD:RAZORPAY,INR:STRIPE";
     expect(providerForCurrency("USD")).toBe("RAZORPAY");
     expect(providerForCurrency("INR")).toBe("STRIPE");
-    expect(providerForCurrency("GBP")).toBe("STRIPE");
+    expect(providerForCurrency("GBP")).toBe("RAZORPAY");
   });
 
   it("refuses live keys unless live mode is explicitly enabled", () => {

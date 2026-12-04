@@ -46,3 +46,11 @@ The application accepts all of this through the admin or environment variables �
 - [ ] `STORE_CHECKOUT_ENABLED=true`
 - [ ] Search Console verified, sitemap submitted
 - [ ] Admin access: `npm run admin:grant -- <email>` for each staff member
+
+## India launch & Razorpay (Dec 2026)
+- Razorpay now settles **every** currency by default (`lib/payments/config.ts`). Indian buyers pay in INR with UPI / Google Pay / PhonePe / Paytm, cards, netbanking and EMI.
+- USD / GBP / EUR card payments need **International payments** enabled on the Razorpay dashboard (Settings → Payment methods). Until then, overseas buyers should be routed elsewhere, e.g. `PAYMENT_ROUTING="USD:STRIPE,GBP:STRIPE,EUR:STRIPE"`, or keep INR only.
+- Vercel env: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`; webhook URL `https://aavaranliving.com/api/webhooks/razorpay` (events: `payment.captured`, `order.paid`). Live keys also need `PAYMENTS_LIVE_MODE=true` and `STORE_CHECKOUT_ENABLED=true`.
+- Migration `20261204120000_india_prices_sizes` adds 5×8, 6×9 and 9×12 ft sizes plus GST-inclusive INR prices, and a free India shipping rate. It never overwrites rows edited in /admin.
+- Confirm Bhadohi can produce all four sizes at these prices (₹36,900–₹99,900) after cost, GST and delivery.
+- aavaranliving.com currently points at Shopify. To go live, point the domain to Vercel in GoDaddy (Vercel → Project → Domains shows the records).

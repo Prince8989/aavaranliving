@@ -25,7 +25,7 @@ export default async function AdminDashboard() {
 
   const readiness = [
     { label: "Stripe (USD/GBP/EUR)", ok: isProviderConfigured("STRIPE") },
-    { label: "Razorpay (INR)", ok: isProviderConfigured("RAZORPAY") },
+    { label: "Razorpay (UPI, cards, netbanking)", ok: isProviderConfigured("RAZORPAY") },
     { label: "Transactional email", ok: emailConfigured() },
     { label: "Image storage", ok: !!process.env.BLOB_READ_WRITE_TOKEN },
     { label: "Shipping rates configured", ok: shippingRates > 0 },

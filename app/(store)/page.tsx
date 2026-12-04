@@ -77,7 +77,7 @@ export default async function HomePage() {
           <div className="mt-16 hidden items-end justify-between border-t border-ivory/15 pt-6 sm:flex">
             <p className="label text-sandstone/75">Hand-tufted in Bhadohi, India</p>
             <p className="label text-sandstone/75">New Zealand wool · Made to order</p>
-            <p className="label text-sandstone/75">Delivered to the US, UK &amp; Europe</p>
+            <p className="label text-sandstone/75">Delivered across India &amp; worldwide</p>
           </div>
         </div>
       </section>

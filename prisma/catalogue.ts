@@ -1,9 +1,11 @@
 // Real AAVARAN catalogue. Seeded idempotently on every deploy: a product is created only if its
 // slug does not exist yet, so later edits made in /admin are never overwritten.
-// Prices are in minor units (cents / pence). INR is deliberately omitted: these carpets are sold to US, UK and EU buyers only.
+// Prices are in minor units (cents / pence / paise). INR prices include GST and are set against the Indian
+// market for hand-tufted NZ-wool rugs (Dec 2026: ~₹44–50k mass-premium, ~₹1 lakh designer, per 8 × 10 ft).
+// Every size is made to order. Existing products get new sizes/INR prices via migration 20261204120000_india_prices_sizes.
 
 type CatalogueImage = { url: string; alt: string; kind: "GALLERY" | "TEXTURE" | "ROOM" };
-type CatalogueVariant = { label: string; w: number; l: number; stock: number; usd: number; gbp: number; eur: number };
+type CatalogueVariant = { label: string; w: number; l: number; stock: number; usd: number; gbp: number; eur: number; inr: number };
 
 export type CatalogueProduct = {
   slug: string;
@@ -35,6 +37,39 @@ const CARE =
 // Stock is a made-to-order allowance (orders accepted before the queue is reviewed), not finished inventory.
 const MADE_TO_ORDER_ALLOWANCE = 10;
 
+type SizePrices = { usd: number; gbp: number; eur: number; inr: number };
+const SIZES = [
+  { label: "5 × 8 ft", w: 152, l: 244 },
+  { label: "6 × 9 ft", w: 183, l: 274 },
+  { label: "8 × 10 ft", w: 244, l: 305 },
+  { label: "9 × 12 ft", w: 274, l: 366 },
+] as const;
+/** Prices in whole units, one entry per size in SIZES order. */
+function sizes(prices: [SizePrices, SizePrices, SizePrices, SizePrices]): CatalogueVariant[] {
+  return SIZES.map((s, i) => ({
+    ...s,
+    stock: MADE_TO_ORDER_ALLOWANCE,
+    usd: prices[i].usd * 100,
+    gbp: prices[i].gbp * 100,
+    eur: prices[i].eur * 100,
+    inr: prices[i].inr * 100,
+  }));
+}
+
+// Agni and Neel: complex hand-carved designs. Alankar: classic border and medallion.
+const SIGNATURE_PRICES = sizes([
+  { usd: 1250, gbp: 950, eur: 1090, inr: 39900 },
+  { usd: 1590, gbp: 1230, eur: 1390, inr: 52900 },
+  { usd: 2250, gbp: 1750, eur: 1990, inr: 74900 },
+  { usd: 2950, gbp: 2290, eur: 2590, inr: 99900 },
+]);
+const HERITAGE_PRICES = sizes([
+  { usd: 1190, gbp: 890, eur: 1040, inr: 36900 },
+  { usd: 1520, gbp: 1170, eur: 1330, inr: 48900 },
+  { usd: 2150, gbp: 1650, eur: 1890, inr: 69900 },
+  { usd: 2850, gbp: 2190, eur: 2490, inr: 92900 },
+]);
+
 export const CATALOGUE: CatalogueProduct[] = [
   {
     slug: "agni-hand-tufted-wool-carpet",
@@ -49,9 +84,9 @@ export const CATALOGUE: CatalogueProduct[] = [
     careInstructions: CARE,
     featured: true,
     featuredRank: 1,
-    seoTitle: "Agni — Red & Black Organic-Shape Hand-Tufted Wool Rug, 8 × 10 ft",
+    seoTitle: "Agni — Red & Black Organic-Shape Hand-Tufted Wool Rug, 5 × 8 to 9 × 12 ft",
     seoDescription:
-      "Agni: a free-form red and black hand-tufted New Zealand wool carpet, 8 × 10 ft. Made to order by hand in Bhadohi, India. Ships to the US, UK and Europe.",
+      "Agni: a free-form red and black hand-tufted New Zealand wool carpet, in four sizes. Made to order by hand in Bhadohi, India. Delivered across India, the US, UK and Europe.",
     videoUrl: "/media/agni-film.mp4",
     videoPoster: "/media/agni-film-poster.jpg",
     images: [
@@ -62,7 +97,7 @@ export const CATALOGUE: CatalogueProduct[] = [
       { url: "/catalogue/agni-texture-pile.webp", alt: "Close-up of the dense wool pile where red meets black", kind: "TEXTURE" },
       { url: "/catalogue/agni-texture-edge.webp", alt: "Close-up of the bound edge and the backing", kind: "TEXTURE" },
     ],
-    variants: [{ label: "8 × 10 ft", w: 244, l: 305, stock: MADE_TO_ORDER_ALLOWANCE, usd: 225000, gbp: 175000, eur: 199000 }],
+    variants: SIGNATURE_PRICES,
   },
   {
     slug: "alankar-hand-tufted-wool-carpet",
@@ -77,15 +112,15 @@ export const CATALOGUE: CatalogueProduct[] = [
     careInstructions: `${CARE}\nDo not pull loose fringe threads; trim them level with scissors.`,
     featured: true,
     featuredRank: 2,
-    seoTitle: "Alankar — Ivory & Brown Medallion Hand-Tufted Wool Rug, 8 × 10 ft",
+    seoTitle: "Alankar — Ivory & Brown Medallion Hand-Tufted Wool Rug, 5 × 8 to 9 × 12 ft",
     seoDescription:
-      "Alankar: an ivory hand-tufted New Zealand wool carpet with a walnut-brown border and filigree medallion, 8 × 10 ft. Made to order in Bhadohi, India.",
+      "Alankar: an ivory hand-tufted New Zealand wool carpet with a walnut-brown border and filigree medallion, in four sizes. Made to order in Bhadohi, India.",
     images: [
       { url: "/catalogue/alankar-top-down.webp", alt: "Alankar carpet from above: ivory field, brown double border, scroll corners and central medallion", kind: "GALLERY" },
       { url: "/catalogue/alankar-angle.webp", alt: "Alankar carpet at an angle on a marble floor, showing the border and fringe", kind: "GALLERY" },
       { url: "/catalogue/alankar-room.webp", alt: "Alankar carpet in a light living room with linen armchairs", kind: "ROOM" },
     ],
-    variants: [{ label: "8 × 10 ft", w: 244, l: 305, stock: MADE_TO_ORDER_ALLOWANCE, usd: 215000, gbp: 165000, eur: 189000 }],
+    variants: HERITAGE_PRICES,
   },
   {
     slug: "neel-hand-tufted-wool-carpet",
@@ -100,9 +135,9 @@ export const CATALOGUE: CatalogueProduct[] = [
     careInstructions: CARE,
     featured: true,
     featuredRank: 3,
-    seoTitle: "Neel — Navy & Blue Abstract Hand-Tufted Wool Rug, 8 × 10 ft",
+    seoTitle: "Neel — Navy & Blue Abstract Hand-Tufted Wool Rug, 5 × 8 to 9 × 12 ft",
     seoDescription:
-      "Neel: a navy, blue and ivory abstract hand-tufted New Zealand wool carpet, 8 × 10 ft. Made to order by hand in Bhadohi, India. Ships to the US, UK and Europe.",
+      "Neel: a navy, blue and ivory abstract hand-tufted New Zealand wool carpet, in four sizes. Made to order by hand in Bhadohi, India. Delivered across India, the US, UK and Europe.",
     videoUrl: "/media/neel-film.mp4",
     videoPoster: "/media/neel-film-poster.jpg",
     images: [
@@ -111,6 +146,6 @@ export const CATALOGUE: CatalogueProduct[] = [
       { url: "/catalogue/neel-texture.webp", alt: "Close-up of the wool pile where blue fields meet an ivory line", kind: "TEXTURE" },
       { url: "/catalogue/neel-hand-finishing.webp", alt: "An artisan in Bhadohi trimming the Neel carpet by hand with shears", kind: "GALLERY" },
     ],
-    variants: [{ label: "8 × 10 ft", w: 244, l: 305, stock: MADE_TO_ORDER_ALLOWANCE, usd: 225000, gbp: 175000, eur: 199000 }],
+    variants: SIGNATURE_PRICES,
   },
 ];

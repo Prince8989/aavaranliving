@@ -113,7 +113,7 @@ export function CartTotals() {
       </div>
       <div className="flex justify-between">
         <dt className="text-muted">Taxes</dt>
-        <dd className="text-right">{cart.zone === "US" ? "Shown at payment" : cart.zone === "IN" ? "Shown at payment" : "Not prepaid"}</dd>
+        <dd className="text-right">{cart.zone === "US" ? "Shown at payment" : cart.zone === "IN" ? "GST included" : "Not prepaid"}</dd>
       </div>
       <div className="flex justify-between border-t border-ink/15 pt-3 text-base">
         <dt>Total</dt>

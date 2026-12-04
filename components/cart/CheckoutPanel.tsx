@@ -9,6 +9,8 @@ import { TextField } from "@/components/ui/Field";
 import { beginCheckoutAction } from "@/app/actions/checkout";
 import { track } from "@/lib/analytics";
 import { COUNTRY_NAMES } from "@/lib/markets";
+import { PaymentMethods } from "@/components/ui/PaymentMethods";
+import type { Currency, PaymentProvider } from "@/lib/generated/prisma/enums";
 
 declare global {
   interface Window {
@@ -27,13 +29,16 @@ function loadRazorpay(): Promise<boolean> {
   });
 }
 
-export function CheckoutPanel({ userEmail }: { userEmail?: string | null }) {
+export function CheckoutPanel({ userEmail, providers }: { userEmail?: string | null; providers?: Record<Currency, PaymentProvider> }) {
   const { cart } = useCart();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
-  const needsAddress = cart.currency === "INR";
+  const provider: PaymentProvider = providers?.[cart.currency] ?? (cart.currency === "INR" ? "RAZORPAY" : "STRIPE");
+  // Razorpay does not collect a delivery address, so we collect it here; Stripe Checkout collects its own.
+  const needsAddress = provider === "RAZORPAY";
+  const isIndia = cart.currency === "INR";
 
   const submit = (form?: HTMLFormElement) =>
     start(async () => {
@@ -72,6 +77,17 @@ export function CheckoutPanel({ userEmail }: { userEmail?: string | null }) {
         description: `Order ${r.orderNumber}`,
         prefill: r.prefill,
         theme: { color: "#241C18" },
+        ...(r.currency === "INR"
+          ? {
+              config: {
+                display: {
+                  blocks: { upi: { name: "Pay using UPI", instruments: [{ method: "upi" }] } },
+                  sequence: ["block.upi"],
+                  preferences: { show_default_blocks: true },
+                },
+              },
+            }
+          : {}),
         handler: async (resp: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
           const v = await fetch("/api/razorpay/verify", {
             method: "POST",
@@ -120,11 +136,11 @@ export function CheckoutPanel({ userEmail }: { userEmail?: string | null }) {
             <TextField label="State" name="state" autoComplete="address-level1" error={fields["address.state"]} />
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <TextField label="PIN code" name="postalCode" autoComplete="postal-code" required error={fields["address.postalCode"]} />
+            <TextField label={isIndia ? "PIN code" : "Postcode / ZIP"} name="postalCode" autoComplete="postal-code" required error={fields["address.postalCode"]} />
             <TextField label="Phone" name="phone" type="tel" autoComplete="tel" required error={fields["address.phone"]} />
           </div>
           <Button type="submit" className="w-full" disabled={!cart.checkoutReady || pending}>
-            {pending ? "Preparing secure payment…" : "Continue to payment"}
+            {pending ? "Preparing secure payment…" : isIndia ? "Pay with UPI, card or netbanking" : "Continue to secure payment"}
           </Button>
         </form>
       ) : (
@@ -138,8 +154,9 @@ export function CheckoutPanel({ userEmail }: { userEmail?: string | null }) {
           {error}
         </p>
       )}
+      <PaymentMethods currency={cart.currency} className="border-t border-ink/10 pt-6" />
       <p className="text-xs leading-relaxed text-muted">
-        Payment is processed securely by {needsAddress ? "Razorpay" : "Stripe"}. AAVARAN never sees or stores your card details.
+        Payment is processed securely by {provider === "RAZORPAY" ? "Razorpay" : "Stripe"} (PCI DSS compliant). AAVARAN never sees or stores your card or UPI details.
       </p>
     </aside>
   );

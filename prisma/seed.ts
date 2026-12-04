@@ -125,6 +125,7 @@ async function main() {
                 { currency: "USD" as const, amount: v.usd },
                 { currency: "GBP" as const, amount: v.gbp },
                 { currency: "EUR" as const, amount: v.eur },
+                { currency: "INR" as const, amount: v.inr },
               ],
             },
           })),

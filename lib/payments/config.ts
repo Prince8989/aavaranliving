@@ -1,14 +1,17 @@
 import type { Currency, PaymentProvider } from "@/lib/generated/prisma/enums";
 
+// Razorpay settles every currency by default: UPI, Google Pay, PhonePe, cards, netbanking and EMI in INR,
+// and international cards in USD/GBP/EUR (requires "International payments" enabled on the Razorpay account).
+// Stripe remains available through PAYMENT_ROUTING once a Stripe account exists.
 const DEFAULT_ROUTING: Record<Currency, PaymentProvider> = {
-  USD: "STRIPE",
-  GBP: "STRIPE",
-  EUR: "STRIPE",
+  USD: "RAZORPAY",
+  GBP: "RAZORPAY",
+  EUR: "RAZORPAY",
   INR: "RAZORPAY",
 };
 
 /**
- * Which provider settles which currency. Override with e.g. PAYMENT_ROUTING="USD:STRIPE,INR:RAZORPAY".
+ * Which provider settles which currency. Override with e.g. PAYMENT_ROUTING="USD:STRIPE,GBP:STRIPE,EUR:STRIPE".
  * Displaying a currency does not imply a provider can settle it — routing must match your merchant accounts.
  */
 export function providerForCurrency(currency: Currency): PaymentProvider {

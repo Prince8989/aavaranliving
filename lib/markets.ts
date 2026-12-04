@@ -65,5 +65,5 @@ export const TAX_DISCLOSURE: Record<Zone, string> = {
   US: "Sales tax, where applicable, is shown at payment. Import duties are not prepaid and may be payable by the recipient.",
   UK: "VAT and import charges are not prepaid and may be payable by the recipient on delivery.",
   EU: "VAT and import charges are not prepaid and may be payable by the recipient on delivery.",
-  IN: "Applicable taxes are shown at payment.",
+  IN: "Prices include GST. Delivery within India is free and insured.",
 };

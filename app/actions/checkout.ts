@@ -9,7 +9,7 @@ import { getCurrency, getShipCountry } from "@/lib/preferences";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/security";
 import { fieldErrors, razorpayCheckoutSchema } from "@/lib/validation";
-import { PaymentsConfigError } from "@/lib/payments/config";
+import { PaymentsConfigError, providerForCurrency } from "@/lib/payments/config";
 
 export type CheckoutActionResult =
   | { ok: true; result: CheckoutResult }
@@ -24,7 +24,7 @@ export async function beginCheckoutAction(form?: { email?: string; address?: Rec
   const currency = await getCurrency();
   let email: string | null = null;
   let address = null;
-  if (currency === "INR" || form?.address) {
+  if (providerForCurrency(currency) === "RAZORPAY" || form?.address) {
     const parsed = razorpayCheckoutSchema.safeParse(form ?? {});
     if (!parsed.success) return { ok: false, error: "Please check the highlighted fields.", fields: fieldErrors(parsed.error) };
     email = parsed.data.email;

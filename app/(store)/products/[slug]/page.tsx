@@ -16,6 +16,7 @@ import { JsonLd } from "@/components/ui/JsonLd";
 import { ButtonLink } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
+import { PaymentMethods } from "@/components/ui/PaymentMethods";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -121,7 +122,9 @@ export default async function ProductPage({ params }: Props) {
     handmade && product.countryOfOrigin ? { icon: ICON.hand, text: `Made by hand in ${bhadohi ? "Bhadohi, " : ""}${product.countryOfOrigin}` } : null,
     product.material ? { icon: ICON.fibre, text: product.material.replace(/ pile$/i, "") } : null,
     madeToOrder ? { icon: ICON.clock, text: leadDays ? `Made to order — around ${leadDays} days` : "Made to order" } : null,
-    { icon: ICON.globe, text: "Duties and shipping shown before payment" },
+    currency === "INR"
+      ? { icon: ICON.globe, text: "Free insured delivery across India · prices include GST" }
+      : { icon: ICON.globe, text: "Duties and shipping shown before payment" },
   ].filter((a): a is { icon: string; text: string } => a !== null);
 
   const poster = imageSize(product.videoPoster);
@@ -221,6 +224,8 @@ export default async function ProductPage({ params }: Props) {
               </ul>
             )}
 
+            <PaymentMethods currency={currency} className="border-b hairline py-6" />
+
             <div className="mt-2">
               <Fold title="Details & dimensions" open>
                 <dl>
@@ -238,7 +243,8 @@ export default async function ProductPage({ params }: Props) {
               <Fold title="Delivery & duties">
                 <p className="text-sm leading-relaxed text-muted">
                   {madeToOrder && "Each carpet is made for you after you order, then dispatched once finished. "}
-                  Shipping costs for your destination are shown in your bag before payment. For deliveries outside the country of dispatch, import duties
+                  {currency === "INR" && "Delivery anywhere in India is free and insured, and prices include GST. "}
+                  Shipping costs for your destination are shown in your bag before payment. For deliveries outside India, import duties
                   and taxes are not prepaid unless stated at checkout and may be payable by the recipient. See our{" "}
                   <Link href="/policies/shipping" className="underline underline-offset-4">Shipping Policy</Link>.
                 </p>

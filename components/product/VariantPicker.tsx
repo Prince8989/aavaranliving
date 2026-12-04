@@ -62,7 +62,9 @@ export function VariantPicker({
         <span className="font-serif text-[2.1rem] leading-none">{priceText}</span>
         {selected.price != null && <span className="label text-muted">{currency}</span>}
       </p>
-      <p className="mt-2 text-xs text-muted">Shipping and any duties for your destination are shown before payment.</p>
+      <p className="mt-2 text-xs text-muted">
+        {currency === "INR" ? "Inclusive of GST · free insured delivery across India." : "Shipping and any duties for your destination are shown before payment."}
+      </p>
 
       <fieldset className="mt-10">
         <legend className="label mb-4 text-ink">Size</legend>
