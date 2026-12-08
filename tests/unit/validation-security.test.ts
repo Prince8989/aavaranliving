@@ -48,6 +48,8 @@ describe("input validation", () => {
     expect(isSpam({ website: "http://spam" })).toBe(true);
     expect(isSpam({ startedAt: Date.now() })).toBe(true);
     expect(isSpam({ startedAt: Date.now() - 10_000 })).toBe(false);
+    // A visitor clock running ahead of the server must not mark a real enquiry as spam.
+    expect(isSpam({ startedAt: Date.now() + 215_000 })).toBe(false);
   });
 });
 

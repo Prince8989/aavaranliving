@@ -88,7 +88,12 @@ export const loginSchema = z.object({ email, callbackUrl: z.string().max(300).op
 
 export function isSpam(data: { website?: string; startedAt?: number }) {
   if (data.website) return true;
-  if (data.startedAt && Date.now() - data.startedAt < 2000) return true;
+  // startedAt comes from the visitor's clock, which can be minutes off the server's. Only a fill that is
+  // provably too fast counts as spam; a negative gap (fast visitor clock) must never drop a real enquiry.
+  if (data.startedAt) {
+    const elapsed = Date.now() - data.startedAt;
+    if (elapsed >= 0 && elapsed < 2000) return true;
+  }
   return false;
 }
 
