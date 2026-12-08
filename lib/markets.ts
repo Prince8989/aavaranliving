@@ -62,7 +62,7 @@ export function isCountryCode(value: string | null | undefined): value is string
  * hardcoded. Confirm with your accountant and enable Stripe Tax (STRIPE_TAX_ENABLED) if needed.
  */
 export const TAX_DISCLOSURE: Record<Zone, string> = {
-  US: "Sales tax, where applicable, is shown at payment. Import duties are not prepaid and may be payable by the recipient.",
+  US: "US import duties are included in the price. Nothing more to pay on delivery.",
   UK: "VAT and import charges are not prepaid and may be payable by the recipient on delivery.",
   EU: "VAT and import charges are not prepaid and may be payable by the recipient on delivery.",
   IN: "Prices include GST. Delivery within India is free and insured.",

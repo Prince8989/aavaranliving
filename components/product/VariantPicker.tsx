@@ -63,7 +63,11 @@ export function VariantPicker({
         {selected.price != null && <span className="label text-muted">{currency}</span>}
       </p>
       <p className="mt-2 text-xs text-muted">
-        {currency === "INR" ? "Inclusive of GST · free insured delivery across India." : "Shipping and any duties for your destination are shown before payment."}
+        {currency === "INR"
+          ? "Inclusive of GST · free insured delivery across India."
+          : currency === "USD"
+            ? "US import duties included · free insured shipping."
+            : "Free insured shipping. Local VAT and import charges may apply on delivery."}
       </p>
 
       <fieldset className="mt-10">

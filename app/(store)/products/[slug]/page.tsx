@@ -124,7 +124,9 @@ export default async function ProductPage({ params }: Props) {
     madeToOrder ? { icon: ICON.clock, text: leadDays ? `Made to order — around ${leadDays} days` : "Made to order" } : null,
     currency === "INR"
       ? { icon: ICON.globe, text: "Free insured delivery across India · prices include GST" }
-      : { icon: ICON.globe, text: "Duties and shipping shown before payment" },
+      : currency === "USD"
+        ? { icon: ICON.globe, text: "US duties included · free insured shipping" }
+        : { icon: ICON.globe, text: "Free insured shipping · VAT payable on delivery" },
   ].filter((a): a is { icon: string; text: string } => a !== null);
 
   const poster = imageSize(product.videoPoster);
@@ -244,8 +246,9 @@ export default async function ProductPage({ params }: Props) {
                 <p className="text-sm leading-relaxed text-muted">
                   {madeToOrder && "Each carpet is made for you after you order, then dispatched once finished. "}
                   {currency === "INR" && "Delivery anywhere in India is free and insured, and prices include GST. "}
-                  Shipping costs for your destination are shown in your bag before payment. For deliveries outside India, import duties
-                  and taxes are not prepaid unless stated at checkout and may be payable by the recipient. See our{" "}
+                  {currency === "USD" && "For the United States, import duties are included in the price: there is nothing more to pay on delivery. "}
+                  Shipping costs for your destination are shown in your bag before payment. For the UK and Europe, VAT and import charges
+                  are not prepaid and may be payable by the recipient on delivery. See our{" "}
                   <Link href="/policies/shipping" className="underline underline-offset-4">Shipping Policy</Link>.
                 </p>
               </Fold>

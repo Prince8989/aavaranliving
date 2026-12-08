@@ -38,7 +38,16 @@ type OrderForEmail = {
   taxTotal: number;
   total: number;
   items: { productName: string; variantLabel: string; quantity: number; lineTotal: number }[];
+  shippingCountry?: string | null;
 };
+
+/** Delivery note per destination — kept in step with TAX_DISCLOSURE in lib/markets.ts. */
+function deliveryNote(o: OrderForEmail) {
+  const c = (o.shippingCountry ?? "").toUpperCase();
+  if (c === "IN") return "Prices include GST. Delivery within India is free and insured.";
+  if (c === "US") return "US import duties are included in your price. There is nothing more to pay on delivery.";
+  return "VAT and import charges, where they apply, may be payable by the recipient on delivery.";
+}
 
 function itemsTable(o: OrderForEmail) {
   const rows = o.items
@@ -59,7 +68,7 @@ export function orderConfirmationEmail(o: OrderForEmail): EmailMessage {
     html: layout(
       "Thank you for your order",
       p(name) + p(`Your payment has been received and order <strong>${e(o.number)}</strong> is confirmed. We'll write again when it ships.`) + itemsTable(o) +
-        p("Import duties and taxes for international deliveries may be payable by the recipient unless stated otherwise at checkout.")
+        p(e(deliveryNote(o)))
     ),
     text: `Order ${o.number} confirmed. Total ${formatMoney(o.total, o.currency)}. We'll email you when it ships.`,
   };
@@ -116,5 +125,28 @@ export function adminEnquiryEmail(to: string, enquiry: { id: string; type: strin
         button(absoluteUrl(`/admin/enquiries/${enquiry.id}`), "Open in admin")
     ),
     text: `New ${enquiry.type} enquiry from ${enquiry.name} <${enquiry.email}>:\n\n${enquiry.message}`,
+  };
+}
+
+export function adminNewOrderEmail(
+  to: string,
+  o: OrderForEmail & { id: string; phone: string | null; shippingAddress: unknown }
+): EmailMessage {
+  const a = (o.shippingAddress ?? {}) as Record<string, string | undefined>;
+  const address = [a.name, a.line1, a.line2, [a.city, a.state, a.postalCode].filter(Boolean).join(" "), a.country ?? o.shippingCountry]
+    .filter(Boolean)
+    .join(", ");
+  return {
+    to,
+    template: "admin-new-order",
+    subject: `New order ${o.number} — ${formatMoney(o.total, o.currency)}`,
+    html: layout(
+      `New order ${e(o.number)}`,
+      p(`<strong>${e(o.customerName ?? "Customer")}</strong> &lt;${e(o.email)}&gt;${o.phone ? ` · ${e(o.phone)}` : ""}`) +
+        (address ? p(`Deliver to: ${e(address)}`) : "") +
+        itemsTable(o) +
+        button(absoluteUrl(`/admin/orders/${o.id}`), "Open in admin")
+    ),
+    text: `New order ${o.number} from ${o.customerName ?? o.email} <${o.email}>. Total ${formatMoney(o.total, o.currency)}.${address ? ` Deliver to: ${address}.` : ""}`,
   };
 }
