@@ -1,7 +1,7 @@
 import type { Currency } from "@/lib/generated/prisma/enums";
 
 const INDIA = ["UPI", "Google Pay", "PhonePe", "Paytm", "Cards", "Netbanking", "EMI"];
-const INTERNATIONAL = ["Visa", "Mastercard", "American Express"];
+const INTERNATIONAL = ["Visa", "Mastercard", "International cards"];
 
 /** Accepted payment methods for the visitor's currency, as quiet text chips (no third-party logos). */
 export function PaymentMethods({ currency, className = "" }: { currency: Currency; className?: string }) {
