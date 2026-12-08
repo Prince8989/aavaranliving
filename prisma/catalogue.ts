@@ -57,18 +57,19 @@ function sizes(prices: [SizePrices, SizePrices, SizePrices, SizePrices]): Catalo
 }
 
 // Agni and Neel: complex hand-carved designs. Alankar: classic border and medallion.
-// USD prices include US import duty (~18% on Indian carpets, Dec 2026); ship DDP (duties paid by sender).
+// USD prices = landed cost + 50% margin (see docs/PRICING.md, scripts/us-pricing.py): supplier, packing, express
+// courier, US import duty (~18%, shipped DDP), payment fees and a returns allowance are all included.
 const SIGNATURE_PRICES = sizes([
-  { usd: 1490, gbp: 950, eur: 1090, inr: 39900 },
-  { usd: 1890, gbp: 1230, eur: 1390, inr: 52900 },
-  { usd: 2690, gbp: 1750, eur: 1990, inr: 74900 },
-  { usd: 3490, gbp: 2290, eur: 2590, inr: 99900 },
+  { usd: 1890, gbp: 950, eur: 1090, inr: 39900 },
+  { usd: 2490, gbp: 1230, eur: 1390, inr: 52900 },
+  { usd: 3490, gbp: 1750, eur: 1990, inr: 74900 },
+  { usd: 4490, gbp: 2290, eur: 2590, inr: 99900 },
 ]);
 const HERITAGE_PRICES = sizes([
-  { usd: 1390, gbp: 890, eur: 1040, inr: 36900 },
-  { usd: 1790, gbp: 1170, eur: 1330, inr: 48900 },
-  { usd: 2550, gbp: 1650, eur: 1890, inr: 69900 },
-  { usd: 3390, gbp: 2190, eur: 2490, inr: 92900 },
+  { usd: 1790, gbp: 890, eur: 1040, inr: 36900 },
+  { usd: 2390, gbp: 1170, eur: 1330, inr: 48900 },
+  { usd: 3290, gbp: 1650, eur: 1890, inr: 69900 },
+  { usd: 4290, gbp: 2190, eur: 2490, inr: 92900 },
 ]);
 
 export const CATALOGUE: CatalogueProduct[] = [
