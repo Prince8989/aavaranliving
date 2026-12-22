@@ -23,12 +23,14 @@ export function VariantPicker({
   variants,
   currency,
   madeToOrder = false,
+  deliveryBy,
 }: {
   productId: string;
   productName: string;
   variants: PickerVariant[];
   currency: Currency;
   madeToOrder?: boolean;
+  deliveryBy?: string;
 }) {
   const firstAvailable = variants.find((v) => v.available > 0 && v.price != null) ?? variants[0];
   const [selectedId, setSelectedId] = useState(firstAvailable?.id);
@@ -118,6 +120,11 @@ export function VariantPicker({
           Buy Now
         </Button>
       </div>
+      {madeToOrder && deliveryBy && purchasable && (
+        <p className="mt-4 text-sm text-muted">
+          One payment. Order today for delivery around <strong className="font-medium text-ink">{deliveryBy}</strong>.
+        </p>
+      )}
       {error && (
         <p role="alert" className="mt-3 text-sm text-red-800">
           {error}

@@ -7,6 +7,7 @@ import { availabilityMap } from "@/lib/inventory";
 import { getCurrency } from "@/lib/preferences";
 import { formatDimensions, formatWeight } from "@/lib/units";
 import { absoluteUrl } from "@/lib/site";
+import { estimatedDelivery, formatDeliveryDate, LEAD_TIME_DAYS } from "@/lib/lead-time";
 import { sentences } from "@/lib/format-words";
 import { EDITORIAL, imageSize } from "@/lib/media";
 import { ProductGallery } from "@/components/product/ProductGallery";
@@ -42,6 +43,7 @@ const PROCESS = [
 ];
 
 const ICON = {
+  shield: "M12 3l8 3v5.5c0 4.6-3.3 8-8 9.5-4.7-1.5-8-4.9-8-9.5V6l8-3Zm-3.5 9 2.5 2.5 4.5-5",
   hand: "M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-6.5v-1a1.5 1.5 0 0 1 3 0V12m0-6a1.5 1.5 0 0 1 3 0v6m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.2a7 7 0 0 1-5.6-2.8L3.4 15.6a1.6 1.6 0 0 1 2.5-2L8 15.5",
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4.5l3 2",
   fibre: "M4 20c4-1 7-4 8-8s4-7 8-8M4 14c3-1 5-3 6-6M14 20c1-3 3-5 6-6",
@@ -110,7 +112,6 @@ export default async function ProductPage({ params }: Props) {
   // The story is the product description; its first sentence is used as the pull quote.
   const story = sentences(product.description);
   const madeToOrder = /made to order/i.test(product.description);
-  const leadDays = product.description.match(/(\d{2,3})\s*days/i)?.[1] ?? null;
   const intro = story.filter((s) => !/made to order|days to complete|drying and finishing/i.test(s));
   // Opening line sits beside the buy box; the rest of the story gets its own section below.
   const [lead, pull, ...rest] = intro;
@@ -121,12 +122,13 @@ export default async function ProductPage({ params }: Props) {
   const assurances = [
     handmade && product.countryOfOrigin ? { icon: ICON.hand, text: `Made by hand in ${bhadohi ? "Bhadohi, " : ""}${product.countryOfOrigin}` } : null,
     product.material ? { icon: ICON.fibre, text: product.material.replace(/ pile$/i, "") } : null,
-    madeToOrder ? { icon: ICON.clock, text: leadDays ? `Made to order — around ${leadDays} days` : "Made to order" } : null,
+    madeToOrder ? { icon: ICON.clock, text: `Made to order, at your door in around ${LEAD_TIME_DAYS} days` } : null,
     currency === "INR"
       ? { icon: ICON.globe, text: "Free insured delivery across India · prices include GST" }
       : currency === "USD"
         ? { icon: ICON.globe, text: "US duties included · free insured shipping" }
         : { icon: ICON.globe, text: "Free insured shipping · VAT payable on delivery" },
+    { icon: ICON.shield, text: "Damaged or faulty on arrival? We repair, replace or refund" },
   ].filter((a): a is { icon: string; text: string } => a !== null);
 
   const poster = imageSize(product.videoPoster);
@@ -212,7 +214,7 @@ export default async function ProductPage({ params }: Props) {
             {lead && <p className="mt-7 max-w-lg text-[1.0625rem] leading-[1.8] text-muted">{lead}</p>}
 
             <div className="mt-10 border-t hairline pt-10">
-              <VariantPicker productId={product.id} productName={product.name} variants={variants} currency={currency} madeToOrder={madeToOrder} />
+              <VariantPicker productId={product.id} productName={product.name} variants={variants} currency={currency} madeToOrder={madeToOrder} deliveryBy={formatDeliveryDate(estimatedDelivery())} />
             </div>
 
             {assurances.length > 0 && (
@@ -244,7 +246,7 @@ export default async function ProductPage({ params }: Props) {
               </Fold>
               <Fold title="Delivery & duties">
                 <p className="text-sm leading-relaxed text-muted">
-                  {madeToOrder && "Each carpet is made for you after you order, then dispatched once finished. "}
+                  {madeToOrder && `Each carpet is made for you after you order and arrives in around ${LEAD_TIME_DAYS} days. `}
                   {currency === "INR" && "Delivery anywhere in India is free and insured, and prices include GST. "}
                   {currency === "USD" && "For the United States, import duties are included in the price: there is nothing more to pay on delivery. "}
                   Shipping costs for your destination are shown in your bag before payment. For the UK and Europe, VAT and import charges
@@ -277,10 +279,10 @@ export default async function ProductPage({ params }: Props) {
             <div className="mt-10 flex flex-col items-start justify-between gap-4 bg-bone px-7 py-6 sm:flex-row sm:gap-6">
               <div>
                 <p className="font-serif text-xl">A different size or colour?</p>
-                <p className="mt-1.5 text-sm text-muted">This design may be made to your specification.</p>
+                <p className="mt-1.5 text-sm text-muted">Choose your own design, colours and size, and see the price as you go.</p>
               </div>
-              <ButtonLink href={`/bespoke?product=${product.slug}`} variant="ghost" className="shrink-0 sm:mt-1">
-                Enquire →
+              <ButtonLink href="/design" variant="ghost" className="shrink-0 sm:mt-1">
+                Design your own →
               </ButtonLink>
             </div>
           </div>
@@ -313,7 +315,7 @@ export default async function ProductPage({ params }: Props) {
                 From yarn to {product.name}
               </h2>
               <p className="mt-7 max-w-lg text-[1.0625rem] leading-[1.85] text-sandstone/85">
-                {product.name} is drawn, tufted, backed and finished by hand by our artisans{bhadohi ? " in Bhadohi" : ""}{leadDays ? ` — around ${leadDays} days from first line to last` : ""}.
+                {product.name} is drawn, tufted, backed and finished by hand by our artisans{bhadohi ? " in Bhadohi" : ""}.
               </p>
               <ol className="mt-12 grid gap-px bg-sandstone/15 sm:grid-cols-2">
                 {PROCESS.map((p, i) => (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
+import { db, Prisma } from "@/lib/db";
 import { fromMinorUnits } from "@/lib/money";
 import { CURRENCIES } from "@/lib/markets";
 import { PageTitle } from "@/components/admin/ui";
@@ -15,7 +15,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   if (id !== "new") {
     const p = await db.product.findUnique({
       where: { id },
-      include: { variants: { orderBy: { sortOrder: "asc" }, include: { prices: true } }, images: { orderBy: { sortOrder: "asc" } }, collections: true },
+      include: { variants: { where: { customDesign: { equals: Prisma.DbNull } }, orderBy: { sortOrder: "asc" }, include: { prices: true } }, images: { orderBy: { sortOrder: "asc" } }, collections: true },
     });
     if (!p) notFound();
     initial = {

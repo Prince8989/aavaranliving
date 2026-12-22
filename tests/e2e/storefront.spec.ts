@@ -67,11 +67,13 @@ test("5–7. product page, add to bag, and quantity update", async ({ page }) =>
 
 test("8–10. checkout starts and a signed webhook marks the order paid", async ({ page }) => {
   await page.goto("/products/the-meridian-line");
+  await page.getByTestId("currency-select").first().selectOption("GBP");
+  await expect(page.getByTestId("product-price")).toContainText("£");
   await page.getByTestId("add-to-bag").click();
   await expect(page.getByRole("dialog", { name: /Your Bag/ }).getByTestId("cart-line")).toHaveCount(1);
   await page.goto("/cart");
-  await page.getByRole("main").getByLabel("Deliver to").selectOption("US");
-  await expect(page.getByRole("main").getByText("Payment will be taken in USD.")).toBeVisible();
+  await page.getByRole("main").getByLabel("Deliver to").selectOption("GB");
+  await expect(page.getByRole("main").getByText("Payment will be taken in GBP.")).toBeVisible();
   await page.getByTestId("checkout-button").click();
 
   // Our server created the order and a Stripe Checkout Session (mocked API) and redirected.
@@ -96,9 +98,9 @@ test("8–10. checkout starts and a signed webhook marks the order paid", async 
         payment_status: "paid",
         payment_intent: "pi_e2e",
         amount_total: order.total,
-        currency: "usd",
+        currency: "gbp",
         total_details: { amount_tax: 0 },
-        customer_details: { email: "e2e-buyer@test.local", name: "E2E Buyer", address: { country: "US" } },
+        customer_details: { email: "e2e-buyer@test.local", name: "E2E Buyer", address: { country: "GB" } },
       },
     },
   });
@@ -170,4 +172,68 @@ test("currency selection changes prices without changing the URL", async ({ page
   await page.getByTestId("currency-select").first().selectOption("EUR");
   await expect(page.getByTestId("product-price")).toContainText("€");
   await expect(page).toHaveURL(/\/products\/the-lotus-court$/);
+});
+
+test("design your own: customise, price, bag and delivery details", async ({ page }) => {
+  await page.goto("/design");
+  await expect(page.getByTestId("design-price")).toContainText("$3,490"); // 8 × 10 ft
+  await page.getByText("Lattice", { exact: true }).click();
+  await page.getByRole("tab", { name: "Centres" }).click();
+  await page.getByRole("button", { name: "Plum" }).click();
+  await expect(page.getByText("Centres: Plum")).toBeVisible();
+
+  await page.getByText("Custom size", { exact: true }).click();
+  await page.getByLabel("Width, feet").selectOption("9");
+  await page.getByLabel("Width, inches").selectOption("6");
+  await page.getByLabel("Length, feet").selectOption("12");
+  await expect(page.getByText(/largest size available online/)).toBeVisible();
+  await expect(page.getByTestId("add-design")).toBeDisabled();
+  await page.getByLabel("Width, feet").selectOption("7");
+  await page.getByLabel("Width, inches").selectOption("0");
+  await page.getByLabel("Length, feet").selectOption("9");
+  const price = (await page.getByTestId("design-price").innerText()).match(/\$[\d,]+/)![0];
+  await page.getByTestId("add-design").click();
+  const line = page.getByRole("dialog", { name: /Your Bag/ }).getByTestId("cart-line");
+  await expect(line).toContainText("Centres Plum");
+  await expect(line).toContainText(price);
+
+  await page.goto("/cart");
+  const main = page.getByRole("main");
+  await main.getByLabel("Deliver to").selectOption("US");
+  await expect(main.getByText("Import duties included")).toBeVisible();
+  await main.getByLabel("Email").fill("design-e2e@test.local");
+  await main.getByLabel("Full name").fill("Design Buyer");
+  await main.getByLabel(/^Address \*?$|^Address$/).first().fill("1 Main Street");
+  await main.getByLabel("City").fill("Austin");
+  await main.getByLabel("Postcode / ZIP").fill("787");
+  await main.getByLabel("Phone").fill("5125550100");
+  await main.getByRole("button", { name: "Continue to secure payment" }).click();
+  await expect(main.getByText("Enter the state")).toBeVisible();
+  await expect(main.getByText("Enter a 5-digit ZIP code")).toBeVisible();
+});
+
+test("artwork upload is hidden until image storage is connected", async ({ page }) => {
+  await page.goto("/design");
+  await expect(page.getByText("Your artwork", { exact: true })).toHaveCount(0);
+});
+
+test("guests can track an order, but only with the matching email", async ({ page }) => {
+  const [o] = await query<{ number: string }>(`SELECT number FROM "Order" WHERE email='e2e-buyer@test.local' LIMIT 1`);
+  await page.goto(`/track?order=${o.number}`);
+  await page.getByRole("main").getByRole("textbox", { name: "Email" }).fill("someone-else@test.local");
+  await page.getByRole("button", { name: "Track", exact: true }).click();
+  await expect(page.getByText(/couldn't find an order/)).toBeVisible();
+  await page.getByRole("main").getByRole("textbox", { name: "Order number" }).fill(o.number);
+  await page.getByRole("main").getByRole("textbox", { name: "Email" }).fill("e2e-buyer@test.local");
+  await page.getByRole("button", { name: "Track", exact: true }).click();
+  await expect(page.getByRole("heading", { name: `Order ${o.number}` })).toBeVisible();
+  await expect(page.getByText(/Delivery expected around/)).toBeVisible();
+});
+
+test("every policy page shows real terms", async ({ page }) => {
+  for (const k of ["shipping", "returns", "privacy", "terms"]) {
+    await page.goto(`/policies/${k}`);
+    await expect(page.getByText("being finalised")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2, name: "Contact", exact: true })).toBeVisible();
+  }
 });

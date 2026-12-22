@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { formatMoney, fromMinorUnits } from "@/lib/money";
+import { CarpetPreview } from "@/components/design/CarpetPreview";
+import { colourOf, designOf, parseCustomDesign } from "@/lib/custom-design";
+import { estimatedDelivery, formatDeliveryDate } from "@/lib/lead-time";
 import { displayStatus } from "@/lib/orders";
 import { canTransition } from "@/lib/admin/orders";
 import { Badge, PageTitle, inputCls, labelCls } from "@/components/admin/ui";
@@ -24,6 +27,9 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
       <PageTitle title={`Order ${order.number}`} actions={<Badge tone="neutral">{displayStatus(order.paymentStatus, order.fulfillmentStatus)}</Badge>} />
       {error && <p role="alert" className="mb-6 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
       {notice && <p role="status" className="mb-6 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{notice}</p>}
+      {order.paidAt && order.fulfillmentStatus !== "DELIVERED" && order.fulfillmentStatus !== "CANCELLED" && (
+        <p className="mb-6 text-sm">Promised to the customer around <strong>{formatDeliveryDate(estimatedDelivery(order.paidAt))}</strong>.</p>
+      )}
       {order.notes && <p className="mb-6 bg-amber-50 px-4 py-3 text-sm text-amber-900">{order.notes}</p>}
 
       <div className="grid gap-8 xl:grid-cols-[2fr_1fr]">
@@ -32,11 +38,12 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
             <h2 className="mb-4 font-serif text-2xl">Items</h2>
             <ul className="divide-y divide-ink/10 text-sm">
               {order.items.map((i) => (
-                <li key={i.id} className="flex justify-between py-3">
+                <li key={i.id} className="flex flex-wrap justify-between gap-y-4 py-3">
                   <span>
                     {i.productName} — {i.variantLabel} <span className="text-muted">({i.sku}) × {i.quantity}</span>
                   </span>
                   <span>{formatMoney(i.lineTotal, order.currency)}</span>
+                  <WorkshopSpec json={i.customDesign} />
                 </li>
               ))}
             </ul>
@@ -147,5 +154,29 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
         </div>
       </div>
     </>
+  );
+}
+
+/** Everything the workshop needs to make a customer's own design. */
+function WorkshopSpec({ json }: { json: unknown }) {
+  const d = parseCustomDesign(json);
+  if (!d) return null;
+  return (
+    <div className="flex w-full gap-6 bg-ivory p-4">
+      <CarpetPreview design={d} className="h-48 shrink-0" />
+      <div className="space-y-2">
+        <p className="font-medium">Customer design: {designOf(d.design)!.name}</p>
+        <ul className="space-y-1">
+          {designOf(d.design)!.zones.map((z, n) => (
+            <li key={z} className="flex items-center gap-2">
+              <span className="h-4 w-4 border border-ink/20" style={{ background: colourOf(d.colours[n]).hex }} aria-hidden="true" />
+              {z}: {colourOf(d.colours[n]).name} <span className="font-mono text-xs text-muted">{colourOf(d.colours[n]).hex}</span>
+            </li>
+          ))}
+        </ul>
+        {d.artworkUrl && <a href={d.artworkUrl} target="_blank" rel="noopener noreferrer" className="underline">Open customer artwork</a>}
+        {d.notes && <p className="whitespace-pre-wrap">Customer notes: {d.notes}</p>}
+      </div>
+    </div>
   );
 }

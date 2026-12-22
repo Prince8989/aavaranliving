@@ -4,6 +4,7 @@ import { availabilityMap } from "@/lib/inventory";
 import { zoneForCountry, type Zone } from "@/lib/markets";
 import { computeTotals, MAX_QTY_PER_LINE, type Totals } from "@/lib/pricing";
 import { sampleProductsVisible } from "@/lib/site";
+import { parseCustomDesign, type CustomDesign } from "@/lib/custom-design";
 
 export const CART_COOKIE = "aav_cart";
 
@@ -21,6 +22,7 @@ export type CartLine = {
   lineTotal: number | null;
   available: number;
   problem: string | null;
+  custom: CustomDesign | null; // set when the shopper designed this carpet
 };
 
 export type CartView = {
@@ -38,8 +40,14 @@ export type CartView = {
 
 export class CartError extends Error {}
 
-function variantIsSellable(v: { isActive: boolean; product: { status: string; isSample: boolean } }) {
-  return v.isActive && v.product.status === "PUBLISHED" && (!v.product.isSample || sampleProductsVisible());
+/**
+ * Shoppers' own designs hang off a DRAFT product so it never appears in the catalogue, search or sitemap.
+ * They stay sellable until that product is archived, which switches the designer off.
+ */
+export function variantIsSellable(v: { isActive: boolean; customDesign: unknown; product: { status: string; isSample: boolean } }) {
+  if (!v.isActive) return false;
+  if (v.customDesign) return v.product.status !== "ARCHIVED";
+  return v.product.status === "PUBLISHED" && (!v.product.isSample || sampleProductsVisible());
 }
 
 /** Builds a cart view with every price recalculated from the database. Client prices are never used. */
@@ -90,6 +98,7 @@ export async function loadCart(cartId: string | null, currency: Currency, shipCo
       lineTotal: price == null ? null : price * item.quantity,
       available,
       problem,
+      custom: parseCustomDesign(v.customDesign),
     };
   });
 

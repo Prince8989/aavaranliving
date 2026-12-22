@@ -5,7 +5,7 @@ import { absoluteUrl } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const statics = ["/", "/collections", "/collections/all", "/our-story", "/the-craft", "/journal", "/bespoke", "/contact"];
+  const statics = ["/", "/collections", "/collections/all", "/design", "/our-story", "/the-craft", "/journal", "/bespoke", "/contact"];
   const [collections, products, articles] = await Promise.all([
     db.collection.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
     // Sample products are never listed in the sitemap.

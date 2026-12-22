@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { db, Prisma } from "@/lib/db";
 import { CURRENCIES } from "@/lib/markets";
 import { toMinorUnits } from "@/lib/money";
 import { audit } from "@/lib/audit";
@@ -66,7 +66,7 @@ export async function saveProduct(raw: ProductInput, actorId: string) {
   }
 
   return db.$transaction(async (tx) => {
-    const existing = input.id ? await tx.product.findUnique({ where: { id: input.id }, include: { variants: true } }) : null;
+    const existing = input.id ? await tx.product.findUnique({ where: { id: input.id }, include: { variants: { where: { customDesign: { equals: Prisma.DbNull } } } } }) : null;
     if (input.id && !existing) throw new AdminError("Product not found.");
 
     const data = {

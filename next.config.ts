@@ -10,6 +10,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The 1 MB default silently rejected most phone photos sent with the bespoke and design forms.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],

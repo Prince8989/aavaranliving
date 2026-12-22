@@ -9,11 +9,11 @@ const HOUSE = [
   { href: "/our-story", label: "Our Story" },
   { href: "/the-craft", label: "The Craft" },
   { href: "/journal", label: "Journal" },
-  { href: "/bespoke", label: "Bespoke" },
   { href: "/contact", label: "Contact" },
 ];
 
 const CARE = [
+  { href: "/track", label: "Track Your Order" },
   { href: "/policies/shipping", label: "Shipping Policy" },
   { href: "/policies/returns", label: "Return Policy" },
   { href: "/policies/privacy", label: "Privacy Policy" },
@@ -29,7 +29,7 @@ export async function Footer() {
     /* the footer must render even if the catalogue is unavailable */
   }
   const cols = [
-    { title: "Collections", links: [...collections.map((c) => ({ href: `/collections/${c.slug}`, label: c.name })), { href: "/collections/all", label: "All Carpets" }] },
+    { title: "Collections", links: [...collections.map((c) => ({ href: `/collections/${c.slug}`, label: c.name })), { href: "/collections/all", label: "All Carpets" }, { href: "/design", label: "Design Your Own" }, { href: "/bespoke", label: "Bespoke Enquiries" }] },
     { title: "The House", links: HOUSE },
     { title: "Client Care", links: CARE },
   ];
@@ -77,12 +77,19 @@ export async function Footer() {
               {site.parent}
             </a>
           </p>
+          <address className="mt-8 text-sm not-italic leading-relaxed text-sandstone/70">
+            {site.legalName}, {site.legalAddress}
+            <br />
+            <a href={`mailto:${site.supportEmail}`} className="link-draw text-sandstone">
+              {site.supportEmail}
+            </a>
+          </address>
         </div>
       </div>
       <div className="border-t border-sandstone/10">
         <div className="container-site flex flex-col items-start justify-between gap-4 py-6 text-xs text-sandstone/60 sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} {site.legalName ?? `AAVARAN · ${site.parent}`}. All rights reserved.
+            © {new Date().getFullYear()} {`AAVARAN · ${site.legalName}`}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-6">
             {site.social.instagram && (

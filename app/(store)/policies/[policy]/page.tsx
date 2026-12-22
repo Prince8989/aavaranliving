@@ -2,14 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SimpleMarkdown } from "@/components/ui/SimpleMarkdown";
 import { db } from "@/lib/db";
-
-const POLICIES = {
-  shipping: "Shipping Policy",
-  returns: "Return Policy",
-  privacy: "Privacy Policy",
-  terms: "Terms and Conditions",
-} as const;
-type Key = keyof typeof POLICIES;
+import { DEFAULT_POLICIES, POLICY_TITLES as POLICIES, type PolicyKey as Key } from "@/lib/policies";
 
 export async function generateMetadata({ params }: { params: Promise<{ policy: string }> }): Promise<Metadata> {
   const { policy } = await params;
@@ -21,25 +14,15 @@ export default async function PolicyPage({ params }: { params: Promise<{ policy:
   const { policy } = await params;
   const title = POLICIES[policy as Key];
   if (!title) notFound();
-  // Policy text is business/legal content managed in /admin/content (key "policy-<name>"). Nothing is invented here.
+  // Policy text is business/legal content managed in /admin/content (key "policy-<name>"); defaults live in lib/policies.ts.
   const block = await db.contentBlock.findUnique({ where: { key: `policy-${policy}` } }).catch(() => null);
-  const body = (block?.value as { body?: string } | null)?.body;
+  const body = (block?.value as { body?: string } | null)?.body || DEFAULT_POLICIES[policy as Key];
 
   return (
     <div className="container-site max-w-3xl py-20 lg:py-28">
       <h1 className="font-serif text-5xl">{title}</h1>
       <div className="mt-12">
-        {body ? (
-          <SimpleMarkdown source={body} />
-        ) : (
-          <div className="border border-ink/15 bg-sandstone/40 p-8" role="note">
-            <p className="font-serif text-2xl">This policy is being finalised.</p>
-            <p className="mt-4 leading-relaxed text-muted">
-              Our {title.toLowerCase()} will be published here before online orders open. In the meantime, please contact us with any questions before
-              placing an order.
-            </p>
-          </div>
-        )}
+        <SimpleMarkdown source={body} />
       </div>
     </div>
   );

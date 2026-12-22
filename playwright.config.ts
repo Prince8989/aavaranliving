@@ -12,6 +12,11 @@ export const E2E_ENV = {
   EMAIL_DISABLED: "true",
   STRIPE_SECRET_KEY: "sk_test_e2e_mock",
   STRIPE_WEBHOOK_SECRET: "whsec_e2e_test",
+  // USD goes through Razorpay (the live default); GBP keeps the Stripe path covered by the local mock.
+  PAYMENT_ROUTING: "GBP:STRIPE",
+  RAZORPAY_KEY_ID: "rzp_test_e2e",
+  RAZORPAY_KEY_SECRET: "rzp_e2e_secret",
+  RAZORPAY_WEBHOOK_SECRET: "rzp_e2e_webhook",
   STRIPE_API_HOST: "http://localhost:12111",
 };
 

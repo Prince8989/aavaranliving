@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useCart } from "./CartProvider";
@@ -93,8 +94,11 @@ export function CheckoutPanel({ userEmail, providers }: { userEmail?: string | n
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(resp),
-          });
-          router.push(v.ok ? `/checkout/success?order=${r.orderNumber}` : `/checkout/cancelled?order=${r.orderNumber}`);
+          }).catch(() => null);
+          // The customer has paid at this point. If this call fails, the signed webhook still confirms the order,
+          // so never send them to the "no payment was taken" page.
+          if (!v?.ok) console.error("payment verification pending", r.orderNumber);
+          router.push(`/checkout/success?order=${r.orderNumber}`);
         },
         modal: { ondismiss: () => setError("Payment was not completed. Your bag is saved.") },
       });
@@ -133,7 +137,7 @@ export function CheckoutPanel({ userEmail, providers }: { userEmail?: string | n
           <TextField label="Address line 2" name="line2" autoComplete="address-line2" error={fields["address.line2"]} />
           <div className="grid grid-cols-2 gap-4">
             <TextField label="City" name="city" autoComplete="address-level2" required error={fields["address.city"]} />
-            <TextField label="State" name="state" autoComplete="address-level1" error={fields["address.state"]} />
+            <TextField label="State" name="state" autoComplete="address-level1" required={cart.shipCountry === "US"} error={fields["address.state"]} />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <TextField label={isIndia ? "PIN code" : "Postcode / ZIP"} name="postalCode" autoComplete="postal-code" required error={fields["address.postalCode"]} />
@@ -154,6 +158,12 @@ export function CheckoutPanel({ userEmail, providers }: { userEmail?: string | n
           {error}
         </p>
       )}
+      <p className="text-xs leading-relaxed text-muted">
+        By paying you accept our{" "}
+        <Link href="/policies/terms" className="underline underline-offset-2">Terms</Link>,{" "}
+        <Link href="/policies/shipping" className="underline underline-offset-2">Shipping Policy</Link> and{" "}
+        <Link href="/policies/returns" className="underline underline-offset-2">Return Policy</Link>.
+      </p>
       <PaymentMethods currency={cart.currency} className="border-t border-ink/10 pt-6" />
       <p className="text-xs leading-relaxed text-muted">
         Payment is processed securely by {provider === "RAZORPAY" ? "Razorpay" : "Stripe"} (PCI DSS compliant). AAVARAN never sees or stores your card or UPI details.

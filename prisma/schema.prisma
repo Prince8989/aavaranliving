@@ -252,6 +252,8 @@ model ProductVariant {
   stock       Int      @default(0)
   isActive    Boolean  @default(true)
   sortOrder   Int      @default(0)
+  // Set only on the one-off variant created for a shopper's own design (lib/custom-design.ts)
+  customDesign Json?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -382,6 +384,7 @@ model OrderItem {
   unitAmount   Int
   quantity     Int
   lineTotal    Int
+  customDesign Json?
 
   order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)

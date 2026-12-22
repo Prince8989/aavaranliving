@@ -1,5 +1,4 @@
-// Business configuration. Anything marked PLACEHOLDER must be supplied before launch —
-// see README "Business data still required". Nothing here is invented.
+// Business configuration. Each value can be overridden with the environment variable named beside it.
 
 const env = process.env;
 
@@ -11,9 +10,9 @@ export const site = {
   tagline: "The Art of Belonging.",
   statement: "Rooted in India. Crafted for the World.",
   url: (env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
-  supportEmail: env.NEXT_PUBLIC_SUPPORT_EMAIL || null, // PLACEHOLDER until configured
-  legalName: env.BUSINESS_LEGAL_NAME || null, // PLACEHOLDER
-  legalAddress: env.BUSINESS_ADDRESS || null, // PLACEHOLDER
+  supportEmail: env.NEXT_PUBLIC_SUPPORT_EMAIL || "princekumardubey@matrikavaglobal.com",
+  legalName: env.BUSINESS_LEGAL_NAME || "Matrikava Global",
+  legalAddress: env.BUSINESS_ADDRESS || "AVS Orchard, Sector 77, Noida, U.P. 201306, India",
   social: {
     instagram: env.NEXT_PUBLIC_INSTAGRAM_URL || null,
     pinterest: env.NEXT_PUBLIC_PINTEREST_URL || null,
