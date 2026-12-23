@@ -111,7 +111,7 @@ export function CarpetDesigner({
             design={preview}
             widthCm={size?.widthCm}
             lengthCm={size?.lengthCm}
-            className="h-full max-w-full shadow-[0_24px_50px_-24px_rgba(27,22,19,0.6)]"
+            className="h-full max-w-full drop-shadow-[0_14px_18px_rgba(27,22,19,0.3)]"
           />
         </div>
         <p className="flex justify-between gap-4 border-t hairline px-5 py-3 text-sm lg:px-8">
