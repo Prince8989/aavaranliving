@@ -1,11 +1,12 @@
 import { db } from "@/lib/db";
+import { DEFAULT_POLICIES, type PolicyKey } from "@/lib/policies";
 import { DEFAULT_CONTENT } from "@/lib/content";
 import { PageTitle, inputCls, labelCls } from "@/components/admin/ui";
 import { saveContentAction } from "../actions";
 
 const POLICIES = [
   { key: "policy-shipping", label: "Shipping Policy" },
-  { key: "policy-returns", label: "Return Policy" },
+  { key: "policy-returns", label: "No-Returns Policy" },
   { key: "policy-privacy", label: "Privacy Policy" },
   { key: "policy-terms", label: "Terms and Conditions" },
 ];
@@ -52,13 +53,13 @@ export default async function AdminContent({ searchParams }: { searchParams: Pro
 
         <h2 className="pt-6 font-serif text-3xl">Legal &amp; policy pages</h2>
         <p className="max-w-3xl text-sm text-muted">
-          These must be written or approved by you (ideally with legal advice) before launch. Until saved, the public page says the policy is being finalised.
+          The public pages show this text. Review it (ideally with legal advice), edit anything that isn’t how you work, and save.
         </p>
         {POLICIES.map((p) => (
           <form key={p.key} action={saveContentAction} className="space-y-4 border border-ink/10 bg-white p-6">
             <input type="hidden" name="key" value={p.key} />
             <label className="font-serif text-2xl" htmlFor={p.key}>{p.label}</label>
-            <textarea id={p.key} name="body" rows={10} defaultValue={String(saved[p.key]?.body ?? "")} className={`${inputCls} font-mono`} />
+            <textarea id={p.key} name="body" rows={10} defaultValue={String(saved[p.key]?.body || DEFAULT_POLICIES[p.key.replace("policy-", "") as PolicyKey])} className={`${inputCls} font-mono`} />
             <button className="label bg-obsidian px-4 py-2.5 text-ivory">Save {p.label}</button>
           </form>
         ))}

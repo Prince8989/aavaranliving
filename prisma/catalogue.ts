@@ -4,6 +4,8 @@
 // market for hand-tufted NZ-wool rugs (Dec 2026: ~₹44–50k mass-premium, ~₹1 lakh designer, per 8 × 10 ft).
 // Every size is made to order. Existing products get new sizes/INR prices via migration 20261204120000_india_prices_sizes.
 
+import { CUSTOM_PRODUCT_NAME, CUSTOM_PRODUCT_SLUG } from "../lib/custom-design";
+
 type CatalogueImage = { url: string; alt: string; kind: "GALLERY" | "TEXTURE" | "ROOM" };
 type CatalogueVariant = { label: string; w: number; l: number; stock: number; usd: number; gbp: number; eur: number; inr: number };
 
@@ -88,7 +90,7 @@ export const CATALOGUE: CatalogueProduct[] = [
     featuredRank: 1,
     seoTitle: "Agni — Red & Black Organic-Shape Hand-Tufted Wool Rug, 5 × 8 to 9 × 12 ft",
     seoDescription:
-      "Agni: a free-form red and black hand-tufted New Zealand wool carpet, in four sizes. Made to order by hand in Bhadohi, India. Delivered across India, the US, UK and Europe.",
+      "Agni: a free-form red and black hand-tufted New Zealand wool carpet, in four sizes. Made to order by hand in Bhadohi, India. Delivered to the US, UK and Europe.",
     videoUrl: "/media/agni-film.mp4",
     videoPoster: "/media/agni-film-poster.jpg",
     images: [
@@ -139,7 +141,7 @@ export const CATALOGUE: CatalogueProduct[] = [
     featuredRank: 3,
     seoTitle: "Neel — Navy & Blue Abstract Hand-Tufted Wool Rug, 5 × 8 to 9 × 12 ft",
     seoDescription:
-      "Neel: a navy, blue and ivory abstract hand-tufted New Zealand wool carpet, in four sizes. Made to order by hand in Bhadohi, India. Delivered across India, the US, UK and Europe.",
+      "Neel: a navy, blue and ivory abstract hand-tufted New Zealand wool carpet, in four sizes. Made to order by hand in Bhadohi, India. Delivered to the US, UK and Europe.",
     videoUrl: "/media/neel-film.mp4",
     videoPoster: "/media/neel-film-poster.jpg",
     images: [
@@ -151,3 +153,21 @@ export const CATALOGUE: CatalogueProduct[] = [
     variants: SIGNATURE_PRICES,
   },
 ];
+
+/** Covers drawing a one-off pattern and dyeing its colours (about ₹3,000, estimated) plus duty, fees and margin. */
+const CUSTOM_DESIGN_FEE_USD = 150;
+
+/**
+ * Sizes and prices for the /design page. Kept as DRAFT so it never shows as an ordinary carpet; archive it in
+ * /admin/products to switch the designer off. Agni/Neel price plus CUSTOM_DESIGN_FEE_USD per size.
+ */
+export const DESIGNER_PRODUCT = {
+  slug: CUSTOM_PRODUCT_SLUG,
+  sku: "AAV-OWN",
+  name: CUSTOM_PRODUCT_NAME,
+  description: `A carpet made to the customer's own design, colours and size. ${LEAD_TIME}`,
+  material: "100% New Zealand wool pile",
+  construction: "Hand-tufted",
+  careInstructions: CARE,
+  variants: SIGNATURE_PRICES.map((v) => ({ ...v, usd: v.usd + CUSTOM_DESIGN_FEE_USD * 100 })),
+};

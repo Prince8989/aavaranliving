@@ -54,3 +54,11 @@ The application accepts all of this through the admin or environment variables �
 - Migration `20261204120000_india_prices_sizes` adds 5×8, 6×9 and 9×12 ft sizes plus GST-inclusive INR prices, and a free India shipping rate. It never overwrites rows edited in /admin.
 - Confirm Bhadohi can produce all four sizes at these prices (₹36,900–₹99,900) after cost, GST and delivery.
 - aavaranliving.com currently points at Shopify. To go live, point the domain to Vercel in GoDaddy (Vercel → Project → Domains shows the records).
+
+## Design-your-own, tracking and policies (22 Dec 2026)
+- `/design` prices come from the draft product "Your Own Design" in `/admin/products`. Edit its sizes and prices there. Keep it as Draft; archive it to switch the designer off.
+- Artwork upload appears only when Vercel Blob is connected (`BLOB_READ_WRITE_TOKEN`).
+- The delivery promise is one number, `LEAD_TIME_DAYS` in `lib/lead-time.ts`. The banner text is in `/admin/content`.
+- Default policies are in `lib/policies.ts`. Review them, then edit or save them in `/admin/content`.
+- Mark each paid order Processing, add tracking, then mark it Delivered. `/track` shows customers those stages.
+- `BUSINESS_LEGAL_NAME`, `BUSINESS_ADDRESS` and `NEXT_PUBLIC_SUPPORT_EMAIL` override the defaults in `lib/site.ts`.

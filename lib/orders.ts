@@ -3,7 +3,7 @@ import type { Currency, PaymentProvider, PaymentStatus, FulfillmentStatus } from
 import { consumeForOrder, lockVariants, releaseExpiredReservations, releaseForOrder, reservedQuantity, reserve } from "@/lib/inventory";
 import { zoneForCountry } from "@/lib/markets";
 import { computeTotals } from "@/lib/pricing";
-import { sampleProductsVisible } from "@/lib/site";
+import { variantIsSellable } from "@/lib/cart";
 import { audit } from "@/lib/audit";
 
 export class CheckoutError extends Error {}
@@ -24,6 +24,12 @@ export function displayStatus(payment: PaymentStatus, fulfillment: FulfillmentSt
   if (fulfillment === "SHIPPED") return "Shipped";
   if (fulfillment === "PROCESSING") return "Processing";
   return "Paid";
+}
+
+/** How many of the four ORDER_STEPS an order has reached. 0 = not paid, cancelled or refunded. */
+export function orderStep(payment: PaymentStatus, fulfillment: FulfillmentStatus): number {
+  if (payment !== "PAID" && payment !== "PARTIALLY_REFUNDED") return 0;
+  return { UNFULFILLED: 1, PROCESSING: 2, SHIPPED: 3, DELIVERED: 4, CANCELLED: 0 }[fulfillment];
 }
 
 type CreateOrderInput = {
@@ -59,8 +65,7 @@ export async function createPendingOrder(input: CreateOrderInput) {
     const lines = [];
     for (const item of items) {
       const v = item.variant;
-      const sellable = v.isActive && v.product.status === "PUBLISHED" && (!v.product.isSample || sampleProductsVisible());
-      if (!sellable) throw new CheckoutError(`${v.product.name} is no longer available.`);
+      if (!variantIsSellable(v)) throw new CheckoutError(`${v.product.name} is no longer available.`);
       const price = v.prices.find((p) => p.currency === input.currency)?.amount;
       if (price == null) throw new CheckoutError(`${v.product.name} isn't offered in ${input.currency}.`);
       const fresh = await tx.productVariant.findUniqueOrThrow({ where: { id: v.id }, select: { stock: true } });
@@ -106,6 +111,7 @@ export async function createPendingOrder(input: CreateOrderInput) {
             unitAmount: l.unitAmount,
             quantity: l.quantity,
             lineTotal: l.unitAmount * l.quantity,
+            customDesign: (l.variant.customDesign as Prisma.InputJsonValue | null) ?? undefined,
           })),
         },
       },

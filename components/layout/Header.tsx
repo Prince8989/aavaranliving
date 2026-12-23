@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { NAV } from "./nav";
-import { CurrencySelector } from "./CurrencySelector";
+import { HEADER_LEFT, HEADER_RIGHT, NAV } from "./nav";
 import { useCart } from "@/components/cart/CartProvider";
 
 function Logo({ light }: { light?: boolean }) {
@@ -67,12 +66,12 @@ export function Header() {
     >
       <div className="container-site grid h-20 grid-cols-[1fr_auto_1fr] items-center">
         <div className="flex items-center gap-1">
-          <button type="button" className={`${iconBtn} lg:hidden`} aria-label="Open menu" onClick={() => menuRef.current?.showModal()}>
+          <button type="button" className={`${iconBtn} xl:hidden`} aria-label="Open menu" onClick={() => menuRef.current?.showModal()}>
             <Icon d={ICONS.menu} label="Menu" />
           </button>
-          <nav aria-label="Primary" className="hidden lg:block">
-            <ul className="flex gap-9">
-              {NAV.slice(1, 5).map((item) => (
+          <nav aria-label="Primary" className="hidden xl:block">
+            <ul className="flex gap-7 whitespace-nowrap 2xl:gap-9">
+              {HEADER_LEFT.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -90,9 +89,9 @@ export function Header() {
         <Logo light={overlay} />
 
         <div className="flex items-center justify-end gap-1 sm:gap-2">
-          <nav aria-label="Secondary" className="mr-4 hidden xl:block">
-            <ul className="flex gap-9">
-              {NAV.slice(5).map((item) => (
+          <nav aria-label="Secondary" className="mr-4 hidden 2xl:block">
+            <ul className="flex gap-9 whitespace-nowrap">
+              {HEADER_RIGHT.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -105,9 +104,6 @@ export function Header() {
               ))}
             </ul>
           </nav>
-          <div className="hidden sm:block">
-            <CurrencySelector light={overlay} />
-          </div>
           <button type="button" className={iconBtn} aria-label="Search" onClick={() => searchRef.current?.showModal()}>
             <Icon d={ICONS.search} label="Search" />
           </button>
@@ -134,7 +130,7 @@ export function Header() {
               ×
             </button>
           </div>
-          <nav aria-label="Mobile" className="mt-12">
+          <nav aria-label="Mobile" className="mt-10 overflow-y-auto">
             <ul className="space-y-5">
               {NAV.map((item) => (
                 <li key={item.href}>
@@ -150,9 +146,6 @@ export function Header() {
               </li>
             </ul>
           </nav>
-          <div className="mt-auto border-t border-ink/10 pt-6">
-            <CurrencySelector />
-          </div>
         </div>
       </dialog>
 

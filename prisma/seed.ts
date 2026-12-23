@@ -7,7 +7,7 @@
  */
 import { db } from "../lib/db";
 import { ARTICLES, COLLECTIONS, SAMPLE_PRODUCTS, SAMPLE_SHIPPING } from "./seed-data";
-import { CATALOGUE } from "./catalogue";
+import { CATALOGUE, DESIGNER_PRODUCT } from "./catalogue";
 
 const withSamples = process.env.SEED_SAMPLES === "true";
 
@@ -133,6 +133,36 @@ async function main() {
       },
     });
     console.log(`Catalogue: created ${p.name}`);
+  }
+
+  if (!(await db.product.findUnique({ where: { slug: DESIGNER_PRODUCT.slug } }))) {
+    const { variants, ...product } = DESIGNER_PRODUCT;
+    await db.product.create({
+      data: {
+        ...product,
+        countryOfOrigin: "India",
+        status: "DRAFT",
+        variants: {
+          create: variants.map((v, i) => ({
+            sku: `${product.sku}-${v.label.replace(/\D+/g, "")}`,
+            label: v.label,
+            widthCm: v.w,
+            lengthCm: v.l,
+            stock: v.stock,
+            sortOrder: i,
+            prices: {
+              create: [
+                { currency: "USD" as const, amount: v.usd },
+                { currency: "GBP" as const, amount: v.gbp },
+                { currency: "EUR" as const, amount: v.eur },
+                { currency: "INR" as const, amount: v.inr },
+              ],
+            },
+          })),
+        },
+      },
+    });
+    console.log("Catalogue: created the design-your-own price list");
   }
 
   console.log(`Seed complete${withSamples ? " (with development samples)" : ""}.`);

@@ -61,7 +61,7 @@ export function BespokeForm({ productName }: { productName?: string }) {
         </label>
         <input id="referenceImage" name="referenceImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-describedby="ref-hint" className="block text-sm" />
         <p id="ref-hint" className="text-xs text-muted">
-          JPEG, PNG, WebP or AVIF, up to 8 MB.
+          JPEG, PNG, WebP or AVIF, up to 4 MB.
         </p>
         {e.referenceImage && (
           <p role="alert" className="text-sm text-red-800">

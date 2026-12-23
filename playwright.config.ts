@@ -12,6 +12,11 @@ export const E2E_ENV = {
   EMAIL_DISABLED: "true",
   STRIPE_SECRET_KEY: "sk_test_e2e_mock",
   STRIPE_WEBHOOK_SECRET: "whsec_e2e_test",
+  // Razorpay (the live default) cannot be mocked over HTTP; its payment path is covered by the integration tests.
+  PAYMENT_ROUTING: "USD:STRIPE",
+  RAZORPAY_KEY_ID: "rzp_test_e2e",
+  RAZORPAY_KEY_SECRET: "rzp_e2e_secret",
+  RAZORPAY_WEBHOOK_SECRET: "rzp_e2e_webhook",
   STRIPE_API_HOST: "http://localhost:12111",
 };
 

@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/authz";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
-import { displayStatus } from "@/lib/orders";
+import { CarpetPreview } from "@/components/design/CarpetPreview";
+import { OrderSteps } from "@/components/design/OrderSteps";
+import { describeDesign, parseCustomDesign } from "@/lib/custom-design";
+import { displayStatus, orderStep } from "@/lib/orders";
 
 export const metadata: Metadata = { title: "Order details", robots: { index: false, follow: false } };
 
@@ -31,6 +34,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ nu
         <strong className="font-medium text-ink">{displayStatus(order.paymentStatus, order.fulfillmentStatus)}</strong>
       </p>
 
+      {orderStep(order.paymentStatus, order.fulfillmentStatus) > 0 && (
+        <div className="mt-12">
+          <OrderSteps done={orderStep(order.paymentStatus, order.fulfillmentStatus)} />
+        </div>
+      )}
+
       <ul className="mt-12 divide-y divide-ink/10 border-y border-ink/10">
         {order.items.map((i) => (
           <li key={i.id} className="flex justify-between gap-4 py-4">
@@ -39,6 +48,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ nu
               <p className="text-sm text-muted">
                 {i.variantLabel} × {i.quantity}
               </p>
+              <DesignSummary json={i.customDesign} />
             </div>
             <p>{formatMoney(i.lineTotal, order.currency)}</p>
           </li>
@@ -67,6 +77,17 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ nu
           <pre className="mt-3 whitespace-pre-wrap font-sans text-sm text-muted">{formatAddress(addr)}</pre>
         </section>
       )}
+    </div>
+  );
+}
+
+function DesignSummary({ json }: { json: unknown }) {
+  const d = parseCustomDesign(json);
+  if (!d) return null;
+  return (
+    <div className="mt-3 flex gap-4">
+      <CarpetPreview design={d} className="h-24" />
+      <p className="max-w-xs text-sm text-muted">{describeDesign(d)}</p>
     </div>
   );
 }

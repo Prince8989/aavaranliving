@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 
 /** Default brand copy (from the AAVARAN brief). Admins can override each block in /admin/content. */
 export const DEFAULT_CONTENT = {
-  announcement: { text: "Indian Craftsmanship · Worldwide Enquiries Welcome" },
+  announcement: { text: "Handmade in India · Around 45 days to your door" },
   hero: {
     eyebrow: "आवरण · The Art of Belonging",
     headline: "Where Heritage Finds Home.",
@@ -23,7 +23,7 @@ export const DEFAULT_CONTENT = {
   },
   bespoke: {
     headline: "A Space as Individual as You Are.",
-    body: "Share the dimensions of your room, the colours you live with and the feeling you want to create. We'll explore a carpet made for it.",
+    body: "Choose a design, set the colours and size, and see the price as you go. We make it by hand and send it to your door.",
   },
   story: {
     paragraphs: [

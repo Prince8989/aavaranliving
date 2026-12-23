@@ -3,7 +3,9 @@ import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { CART_COOKIE, clearCart } from "@/lib/cart";
 import { formatMoney } from "@/lib/money";
-import { displayStatus } from "@/lib/orders";
+import { displayStatus, orderStep } from "@/lib/orders";
+import { estimatedDelivery, formatDeliveryDate } from "@/lib/lead-time";
+import { OrderSteps } from "@/components/design/OrderSteps";
 import { ButtonLink } from "@/components/ui/Button";
 import { PurchaseTracker } from "./PurchaseTracker";
 
@@ -25,7 +27,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
 
   const paid = order?.paymentStatus === "PAID";
   return (
-    <div className="container-site max-w-2xl py-24 text-center">
+    <div className="container-site max-w-5xl py-24 text-center">
       <p className="label text-walnut">Order {order?.number ?? ""}</p>
       <h1 className="mt-6 font-serif text-5xl">Thank you.</h1>
       {order ? (
@@ -38,6 +40,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
           <p className="mt-8 text-lg">
             {formatMoney(order.total, order.currency)} {order.currency} · {displayStatus(order.paymentStatus, order.fulfillmentStatus)}
           </p>
+          {paid && <p className="mt-3 text-muted">Delivery expected around {formatDeliveryDate(estimatedDelivery(order.createdAt))}</p>}
           {paid && <PurchaseTracker currency={order.currency} value={order.total / 100} />}
         </>
       ) : (
@@ -45,10 +48,15 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
       )}
       <div className="mt-12 flex justify-center gap-4">
         <ButtonLink href="/collections">Continue browsing</ButtonLink>
-        <ButtonLink href="/account" variant="outline">
-          Your account
+        <ButtonLink href={order ? `/track?order=${order.number}` : "/track"} variant="outline">
+          Track your order
         </ButtonLink>
       </div>
+      {order && paid && (
+        <div className="mt-20 text-left">
+          <OrderSteps done={orderStep(order.paymentStatus, order.fulfillmentStatus)} />
+        </div>
+      )}
     </div>
   );
 }

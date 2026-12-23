@@ -1,6 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
+import { CarpetPreview } from "@/components/design/CarpetPreview";
+import { OrderSteps } from "@/components/design/OrderSteps";
+import { DESIGNS } from "@/lib/custom-design";
+import { LEAD_TIME_DAYS } from "@/lib/lead-time";
 import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow, SectionHeading } from "@/components/ui/SectionHeading";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -9,6 +13,7 @@ import { getContent } from "@/lib/content";
 import { db } from "@/lib/db";
 import { EDITORIAL, isLandscape } from "@/lib/media";
 import { formatMoney } from "@/lib/money";
+import { uploadsAvailable } from "@/lib/storage";
 import { getCurrency } from "@/lib/preferences";
 import { absoluteUrl, site } from "@/lib/site";
 import { excerpt } from "@/lib/format-words";
@@ -69,15 +74,15 @@ export default async function HomePage() {
               <ButtonLink href="/collections" variant="light">
                 Explore the Collection
               </ButtonLink>
-              <ButtonLink href="/our-story" variant="outline-light">
-                Discover Our Story
+              <ButtonLink href="/design" variant="outline-light">
+                Design Your Own
               </ButtonLink>
             </div>
           </div>
           <div className="mt-16 hidden items-end justify-between border-t border-ivory/15 pt-6 sm:flex">
             <p className="label text-sandstone/75">Hand-tufted in Bhadohi, India</p>
             <p className="label text-sandstone/75">New Zealand wool · Made to order</p>
-            <p className="label text-sandstone/75">Delivered across India &amp; worldwide</p>
+            <p className="label text-sandstone/75">Around {LEAD_TIME_DAYS} days to your door</p>
           </div>
         </div>
       </section>
@@ -209,6 +214,16 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* Ordering */}
+      <section className="border-t hairline py-24 lg:py-32" aria-labelledby="ordering-heading">
+        <div className="container-site">
+          <Reveal>
+            <h2 id="ordering-heading" className="mb-14 max-w-2xl text-display-sm">From your order to your floor in around {LEAD_TIME_DAYS} days</h2>
+            <OrderSteps />
+          </Reveal>
+        </div>
+      </section>
+
       {/* In the home */}
       <section className="on-dark relative flex min-h-[85vh] items-center overflow-hidden bg-obsidian text-ivory">
         <Image src={EDITORIAL.room.url} alt={EDITORIAL.room.alt} fill sizes="100vw" className="object-cover" />
@@ -320,7 +335,7 @@ export default async function HomePage() {
           <Reveal className="lg:col-span-5 lg:col-start-1">
             <SectionHeading align="left" eyebrow="Bespoke" title={bespoke.headline} intro={bespoke.body} />
             <ul className="mt-10 border-t hairline text-[0.95rem]">
-              {["Custom dimensions for any room", "Colours matched to your interior", "Designs developed with you"].map((t, i) => (
+              {[uploadsAvailable() ? "Choose a design, or upload your own" : "Choose a design to start from", "Set every colour yourself", "Any size from 3 × 3 ft to 9 × 12 ft"].map((t, i) => (
                 <li key={t} className="flex items-baseline gap-5 border-b hairline py-4">
                   <span className="numeral text-base">0{i + 1}</span>
                   {t}
@@ -328,13 +343,23 @@ export default async function HomePage() {
               ))}
             </ul>
             <div className="mt-12">
-              <ButtonLink href="/bespoke">Begin a bespoke enquiry</ButtonLink>
+              <ButtonLink href="/design">Design your carpet</ButtonLink>
             </div>
           </Reveal>
           <Reveal delay={150} className="lg:col-span-6 lg:col-start-7">
-            <div className="relative aspect-[4/5] overflow-hidden bg-sandstone sm:aspect-[4/3]">
-              <Image src={EDITORIAL.bespoke.url} alt={EDITORIAL.bespoke.alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
-            </div>
+            <ul className="grid grid-cols-3 gap-4 bg-bone p-6 sm:gap-7 sm:p-10">
+              {DESIGNS.filter((d) => d.zones.length > 0).slice(0, 6).map((d) => (
+                <li key={d.id}>
+                  <Link href={`/design?start=${d.id}`} className="group block" aria-label={`Start with ${d.name}`}>
+                    <CarpetPreview
+                      design={{ design: d.id, colours: [...d.defaults] }}
+                      className="w-full shadow-[0_18px_36px_-20px_rgba(27,22,19,0.6)] transition-transform duration-700 ease-luxe group-hover:-translate-y-1"
+                    />
+                    <span className="mt-3 block text-sm">{d.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </Reveal>
         </div>
       </section>

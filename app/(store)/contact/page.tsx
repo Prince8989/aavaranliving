@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className="container-site py-24 lg:py-32">
-      <SectionHeading as="h1" eyebrow="Contact" title="We'd be glad to hear from you" intro="For orders, products, design collaborations or trade enquiries, write to us and we'll reply personally." />
+      <SectionHeading as="h1" eyebrow="Contact" title="We'd be glad to hear from you" intro="For orders, products, design collaborations or trade enquiries, write to us and we'll reply personally. To check on an order, use Track Your Order." />
       <div className="mx-auto mt-20 grid max-w-6xl gap-16 lg:grid-cols-[1fr_2fr]">
         <aside className="space-y-8 text-sm">
           <div>
@@ -28,7 +28,7 @@ export default function ContactPage() {
           {site.legalAddress && (
             <div>
               <h2 className="label mb-3 text-walnut">Address</h2>
-              <p className="whitespace-pre-line text-muted">{site.legalAddress}</p>
+              <p className="text-muted">{site.legalName}<br />{site.legalAddress}</p>
             </div>
           )}
           <div>

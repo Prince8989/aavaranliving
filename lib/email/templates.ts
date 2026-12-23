@@ -1,4 +1,6 @@
 import type { Currency } from "@/lib/generated/prisma/enums";
+import { describeDesign, parseCustomDesign } from "@/lib/custom-design";
+import { estimatedDelivery, formatDeliveryDate } from "@/lib/lead-time";
 import { formatMoney } from "@/lib/money";
 import { escapeHtml as e } from "@/lib/security";
 import { absoluteUrl, site } from "@/lib/site";
@@ -37,7 +39,8 @@ type OrderForEmail = {
   shippingTotal: number;
   taxTotal: number;
   total: number;
-  items: { productName: string; variantLabel: string; quantity: number; lineTotal: number }[];
+  items: { productName: string; variantLabel: string; quantity: number; lineTotal: number; customDesign?: unknown }[];
+  paidAt?: Date | null;
   shippingCountry?: string | null;
 };
 
@@ -49,9 +52,14 @@ function deliveryNote(o: OrderForEmail) {
   return "VAT and import charges, where they apply, may be payable by the recipient on delivery.";
 }
 
+function designLine(json: unknown) {
+  const d = parseCustomDesign(json);
+  return d ? `${describeDesign(d)}${d.notes ? `. Notes: ${d.notes}` : ""}` : null;
+}
+
 function itemsTable(o: OrderForEmail) {
   const rows = o.items
-    .map((i) => `<tr><td style="padding:8px 0;font-size:14px">${e(i.productName)}<br><span style="color:#6B5B50">${e(i.variantLabel)} × ${i.quantity}</span></td><td style="padding:8px 0;font-size:14px;text-align:right">${formatMoney(i.lineTotal, o.currency)}</td></tr>`)
+    .map((i) => `<tr><td style="padding:8px 0;font-size:14px">${e(i.productName)}<br><span style="color:#6B5B50">${e(i.variantLabel)} × ${i.quantity}${designLine(i.customDesign) ? `<br>${e(designLine(i.customDesign)!)}` : ""}</span></td><td style="padding:8px 0;font-size:14px;text-align:right">${formatMoney(i.lineTotal, o.currency)}</td></tr>`)
     .join("");
   const total = (label: string, amount: number, bold = false) =>
     `<tr><td style="padding:4px 0;font-size:14px;${bold ? "font-weight:bold" : ""}">${label}</td><td style="padding:4px 0;font-size:14px;text-align:right;${bold ? "font-weight:bold" : ""}">${formatMoney(amount, o.currency)}</td></tr>`;
@@ -61,16 +69,20 @@ ${total("Subtotal", o.subtotal)}${total("Shipping", o.shippingTotal)}${o.taxTota
 
 export function orderConfirmationEmail(o: OrderForEmail): EmailMessage {
   const name = o.customerName ? `Dear ${e(o.customerName)},` : "Hello,";
+  const due = formatDeliveryDate(estimatedDelivery(o.paidAt ?? new Date()));
+  const track = absoluteUrl(`/track?order=${o.number}`);
   return {
     to: o.email,
     template: "order-confirmation",
     subject: `Order ${o.number} confirmed — AAVARAN`,
     html: layout(
       "Thank you for your order",
-      p(name) + p(`Your payment has been received and order <strong>${e(o.number)}</strong> is confirmed. We'll write again when it ships.`) + itemsTable(o) +
-        p(e(deliveryNote(o)))
+      p(name) + p(`Your payment has been received and order <strong>${e(o.number)}</strong> is confirmed. Your carpet is now being made by hand in Bhadohi, India, and we expect it to reach you around <strong>${due}</strong>. We'll email you the tracking details when it ships.`) + itemsTable(o) +
+        p(e(deliveryNote(o))) +
+        button(track, "Track your order") +
+        p(`Something not right? Write to <a href="mailto:${e(site.supportEmail)}">${e(site.supportEmail)}</a>.`)
     ),
-    text: `Order ${o.number} confirmed. Total ${formatMoney(o.total, o.currency)}. We'll email you when it ships.`,
+    text: `Order ${o.number} confirmed. Total ${formatMoney(o.total, o.currency)}. Expected delivery: around ${due}. Track it: ${track}`,
   };
 }
 

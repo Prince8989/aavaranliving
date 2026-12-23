@@ -24,3 +24,8 @@ Export GST: zero-rated under LUT, so supplier GST is refundable and not a cost h
 | 9 × 12 ft | $4,490 | $4,290 | ~$2,238 | ~$2,252 |
 
 At $1,200 the margin would be ~36% (5×8), ~25% (6×9), ~5% (8×10) and negative for 9×12.
+
+## Custom designs and duty check (23 Dec 2026)
+- `/design` prices are the Agni / Neel price plus **$150** per carpet. The fee covers about ₹3,000 (estimated) for a one-off pattern and dye lots, plus duty, fees and margin on it. Change it in `/admin/products` → "Your Own Design".
+- US duty on hand-tufted wool rugs from India (HTS 5703.10.20) is 6% + 10% Section 301 = **16%**. Prices still allow 18%, which leaves a small cushion. Confirm the code and rate with your customs broker.
+- The store sells in USD only, to the US, UK and EU.

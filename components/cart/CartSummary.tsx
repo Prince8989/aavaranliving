@@ -7,15 +7,22 @@ import { formatMoney } from "@/lib/money";
 import { COUNTRY_NAMES, SHIPPABLE_COUNTRIES, TAX_DISCLOSURE } from "@/lib/markets";
 import { MAX_QTY_PER_LINE } from "@/lib/pricing";
 import { Motif } from "@/components/ui/Motif";
+import { CarpetPreview } from "@/components/design/CarpetPreview";
+import { describeDesign } from "@/lib/custom-design";
+import { LEAD_TIME_DAYS } from "@/lib/lead-time";
 
 export function CartLines({ compact = false }: { compact?: boolean }) {
   const { cart, update, remove, pending } = useCart();
   return (
     <ul className="divide-y divide-ink/10" aria-busy={pending}>
-      {cart.lines.map((line) => (
+      {cart.lines.map((line) => {
+        const href = line.custom ? "/design" : `/products/${line.productSlug}`;
+        return (
         <li key={line.itemId} className="flex gap-4 py-5" data-testid="cart-line">
-          <Link href={`/products/${line.productSlug}`} className="relative block h-28 w-20 shrink-0 overflow-hidden bg-sandstone">
-            {line.image ? (
+          <Link href={href} className="relative block h-28 w-20 shrink-0 overflow-hidden bg-sandstone">
+            {line.custom ? (
+              <CarpetPreview design={line.custom} className="h-full w-full p-1" />
+            ) : line.image ? (
               <Image src={line.image.url} alt={line.image.alt} fill sizes="80px" className="object-cover" />
             ) : (
               <Motif className="h-full w-full" showLabel={false} label={line.productName} />
@@ -24,10 +31,11 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex justify-between gap-3">
               <div className="min-w-0">
-                <Link href={`/products/${line.productSlug}`} className="font-serif text-lg leading-tight hover:text-walnut">
+                <Link href={href} className="font-serif text-lg leading-tight hover:text-walnut">
                   {line.productName}
                 </Link>
                 <p className="mt-1 text-sm text-muted">{line.variantLabel}</p>
+                {line.custom && <p className="mt-1 text-xs leading-relaxed text-muted">{describeDesign(line.custom)}</p>}
               </div>
               <p className="shrink-0 text-sm">{line.lineTotal != null ? formatMoney(line.lineTotal, cart.currency) : "—"}</p>
             </div>
@@ -65,7 +73,8 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
             </div>
           </div>
         </li>
-      ))}
+        );
+      })}
       {compact ? null : null}
     </ul>
   );
@@ -113,13 +122,14 @@ export function CartTotals() {
       </div>
       <div className="flex justify-between">
         <dt className="text-muted">Taxes</dt>
-        <dd className="text-right">{cart.zone === "US" ? "Shown at payment" : cart.zone === "IN" ? "GST included" : "Not prepaid"}</dd>
+        <dd className="text-right">{cart.zone === "US" ? "Import duties included" : cart.zone === "IN" ? "GST included" : cart.zone ? "Not prepaid" : "—"}</dd>
       </div>
       <div className="flex justify-between border-t border-ink/15 pt-3 text-base">
         <dt>Total</dt>
         <dd className="font-medium">{t.total == null ? "—" : `${formatMoney(t.total, cart.currency)} ${cart.currency}`}</dd>
       </div>
       {cart.zone && <p className="pt-1 text-xs leading-relaxed text-muted">{TAX_DISCLOSURE[cart.zone]}</p>}
+      <p className="text-xs text-muted">Made to order. Delivered around {LEAD_TIME_DAYS} days after you order.</p>
       <p className="text-xs text-muted">Payment will be taken in {cart.currency}.</p>
     </dl>
   );

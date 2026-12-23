@@ -1,12 +1,11 @@
 "use client";
 
 import { createContext, useCallback, useContext, useRef, useState, useTransition, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import type { CartView } from "@/lib/cart";
 import {
+  addCustomToCartAction,
   addToCartAction,
   removeCartItemAction,
-  setCurrencyAction,
   setShipCountryAction,
   updateCartItemAction,
 } from "@/app/actions/cart";
@@ -20,9 +19,9 @@ type Ctx = {
   close: () => void;
   drawerRef: React.RefObject<HTMLDialogElement | null>;
   add: (variantId: string, quantity?: number, opts?: { openDrawer?: boolean }) => Promise<boolean>;
+  addCustom: (form: FormData, opts?: { openDrawer?: boolean }) => Promise<boolean>;
   update: (itemId: string, quantity: number) => Promise<void>;
   remove: (itemId: string) => Promise<void>;
-  setCurrency: (c: string) => Promise<void>;
   setShipCountry: (c: string) => Promise<void>;
 };
 
@@ -33,7 +32,6 @@ export function CartProvider({ initial, children }: { initial: CartView; childre
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const drawerRef = useRef<HTMLDialogElement>(null);
-  const router = useRouter();
 
   const run = useCallback(
     (fn: () => Promise<{ ok: boolean; error?: string; cart?: CartView }>, after?: (ok: boolean) => void) =>
@@ -72,14 +70,21 @@ export function CartProvider({ initial, children }: { initial: CartView; childre
           }
         }
       ),
+    addCustom: (form, opts = { openDrawer: true }) =>
+      run(
+        () => addCustomToCartAction(form),
+        (ok) => {
+          if (ok) {
+            track("add_to_cart", { item_id: "design-your-own", currency: cart.currency });
+            if (opts.openDrawer) open();
+          }
+        }
+      ),
     update: async (itemId, quantity) => {
       await run(() => updateCartItemAction({ itemId, quantity }));
     },
     remove: async (itemId) => {
       await run(() => removeCartItemAction(itemId));
-    },
-    setCurrency: async (c) => {
-      await run(() => setCurrencyAction(c), () => router.refresh());
     },
     setShipCountry: async (c) => {
       await run(() => setShipCountryAction(c));

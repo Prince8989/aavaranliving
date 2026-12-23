@@ -165,9 +165,71 @@ test("14. forms validate and submit", async ({ page }) => {
   expect(Number(row.count)).toBe(1);
 });
 
-test("currency selection changes prices without changing the URL", async ({ page }) => {
-  await page.goto("/products/the-lotus-court");
-  await page.getByTestId("currency-select").first().selectOption("EUR");
-  await expect(page.getByTestId("product-price")).toContainText("€");
-  await expect(page).toHaveURL(/\/products\/the-lotus-court$/);
+test("prices are in US dollars even for a visitor who once chose rupees or is in India", async ({ browser }) => {
+  const ctx = await browser.newContext({ extraHTTPHeaders: { "x-vercel-ip-country": "IN" } });
+  await ctx.addCookies([{ name: "aav_currency", value: "INR", url: "http://localhost:3200" }]);
+  const page = await ctx.newPage();
+  for (const path of ["/", "/products/agni-hand-tufted-wool-carpet", "/design"]) {
+    await page.goto(path);
+    await expect(page.getByRole("main")).toContainText("$");
+    expect(await page.locator("body").innerText()).not.toMatch(/₹|£|€|INR/);
+  }
+  await ctx.close();
+});
+
+test("design your own: customise, price, bag and delivery details", async ({ page }) => {
+  await page.goto("/design");
+  await expect(page.getByTestId("design-price")).toContainText("$3,640"); // 8 × 10 ft: Agni/Neel $3,490 + $150 custom design
+  await page.getByText("Lattice", { exact: true }).click();
+  await page.getByRole("tab", { name: "Centres" }).click();
+  await page.getByRole("button", { name: "Plum" }).click();
+  await expect(page.getByText("Centres: Plum")).toBeVisible();
+
+  await page.getByText("Custom size", { exact: true }).click();
+  await page.getByLabel("Width, feet").selectOption("9");
+  await page.getByLabel("Width, inches").selectOption("6");
+  await page.getByLabel("Length, feet").selectOption("12");
+  await expect(page.getByText(/largest size available online/)).toBeVisible();
+  await expect(page.getByTestId("add-design")).toBeDisabled();
+  await page.getByLabel("Width, feet").selectOption("7");
+  await page.getByLabel("Width, inches").selectOption("0");
+  await page.getByLabel("Length, feet").selectOption("9");
+  const price = (await page.getByTestId("design-price").innerText()).match(/\$[\d,]+/)![0];
+  await page.getByTestId("add-design").click();
+  const line = page.getByRole("dialog", { name: /Your Bag/ }).getByTestId("cart-line");
+  await expect(line).toContainText("Centres Plum");
+  await expect(line).toContainText(price);
+
+  await page.goto("/cart");
+  const main = page.getByRole("main");
+  await main.getByLabel("Deliver to").selectOption("US");
+  await expect(main.getByText("Import duties included")).toBeVisible();
+  await expect(main.getByText("All sales are final. We do not accept returns.")).toBeVisible();
+  await expect(main.getByTestId("checkout-button")).toBeEnabled();
+});
+
+test("artwork upload is hidden until image storage is connected", async ({ page }) => {
+  await page.goto("/design");
+  await expect(page.getByText("Your artwork", { exact: true })).toHaveCount(0);
+});
+
+test("guests can track an order, but only with the matching email", async ({ page }) => {
+  const [o] = await query<{ number: string }>(`SELECT number FROM "Order" WHERE email='e2e-buyer@test.local' LIMIT 1`);
+  await page.goto(`/track?order=${o.number}`);
+  await page.getByRole("main").getByRole("textbox", { name: "Email" }).fill("someone-else@test.local");
+  await page.getByRole("button", { name: "Track", exact: true }).click();
+  await expect(page.getByText(/couldn't find an order/)).toBeVisible();
+  await page.getByRole("main").getByRole("textbox", { name: "Order number" }).fill(o.number);
+  await page.getByRole("main").getByRole("textbox", { name: "Email" }).fill("e2e-buyer@test.local");
+  await page.getByRole("button", { name: "Track", exact: true }).click();
+  await expect(page.getByRole("heading", { name: `Order ${o.number}` })).toBeVisible();
+  await expect(page.getByText(/Delivery expected around/)).toBeVisible();
+});
+
+test("every policy page shows real terms", async ({ page }) => {
+  for (const k of ["shipping", "returns", "privacy", "terms"]) {
+    await page.goto(`/policies/${k}`);
+    await expect(page.getByText("being finalised")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2, name: "Contact", exact: true })).toBeVisible();
+  }
 });

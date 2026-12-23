@@ -35,7 +35,10 @@ export const addressSchema = z.object({
 
 export const razorpayCheckoutSchema = z.object({
   email,
-  address: addressSchema.extend({ phone: trimmed(30).min(8, "Enter a phone number for delivery") }),
+  address: addressSchema.extend({ phone: trimmed(30).min(8, "Enter a phone number for delivery") }).superRefine((a, ctx) => {
+    if (a.country === "US" && !a.state) ctx.addIssue({ code: "custom", path: ["state"], message: "Enter the state" });
+    if (a.country === "US" && !/^\d{5}(-\d{4})?$/.test(a.postalCode)) ctx.addIssue({ code: "custom", path: ["postalCode"], message: "Enter a 5-digit ZIP code" });
+  }),
 });
 
 // Anti-spam: honeypot must stay empty; form must take at least 2 seconds to fill.

@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { put } from "@vercel/blob";
 
-export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // Vercel rejects request bodies over 4.5 MB
 
 const SIGNATURES: { type: string; ext: string; test: (b: Buffer) => boolean }[] = [
   { type: "image/jpeg", ext: "jpg", test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
@@ -12,6 +12,11 @@ const SIGNATURES: { type: string; ext: string; test: (b: Buffer) => boolean }[] 
   { type: "image/avif", ext: "avif", test: (b) => b.subarray(4, 12).toString("ascii").startsWith("ftypavi") },
 ];
 
+/** False in production until Vercel Blob is connected. */
+export function uploadsAvailable() {
+  return !!process.env.BLOB_READ_WRITE_TOKEN || process.env.NODE_ENV !== "production";
+}
+
 export class UploadError extends Error {}
 
 /** Validates by magic bytes (not the client-supplied MIME type). SVG and other active formats are rejected. */
@@ -19,9 +24,9 @@ export function detectImageType(buf: Buffer) {
   return SIGNATURES.find((s) => s.test(buf)) ?? null;
 }
 
-export async function storeImage(file: File, folder: "products" | "enquiries" | "content"): Promise<string> {
+export async function storeImage(file: File, folder: "products" | "enquiries" | "content" | "designs"): Promise<string> {
   if (file.size === 0) throw new UploadError("The file is empty.");
-  if (file.size > MAX_UPLOAD_BYTES) throw new UploadError("Images must be 8 MB or smaller.");
+  if (file.size > MAX_UPLOAD_BYTES) throw new UploadError("Images must be 4 MB or smaller.");
   const buf = Buffer.from(await file.arrayBuffer());
   const kind = detectImageType(buf);
   if (!kind) throw new UploadError("Only JPEG, PNG, WebP or AVIF images are accepted.");

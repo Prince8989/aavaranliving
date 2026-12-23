@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { db, Prisma } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
 import { AdminLink, Badge, PageTitle, Table } from "@/components/admin/ui";
 
@@ -10,7 +10,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
       ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } : {}),
       ...(status && ["DRAFT", "PUBLISHED", "ARCHIVED"].includes(status) ? { status: status as "DRAFT" } : {}),
     },
-    include: { variants: { include: { prices: { where: { currency: "USD" } } } }, collections: { include: { collection: true } } },
+    include: { variants: { where: { customDesign: { equals: Prisma.DbNull } }, include: { prices: { where: { currency: "USD" } } } }, collections: { include: { collection: true } } },
     orderBy: { updatedAt: "desc" },
     take: 200,
   });
