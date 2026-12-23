@@ -128,7 +128,7 @@ export default async function ProductPage({ params }: Props) {
       : currency === "USD"
         ? { icon: ICON.globe, text: "US duties included · free insured shipping" }
         : { icon: ICON.globe, text: "Free insured shipping · VAT payable on delivery" },
-    { icon: ICON.shield, text: "Damaged or faulty on arrival? We repair, replace or refund" },
+    { icon: ICON.shield, text: "Made for you after you order, so all sales are final" },
   ].filter((a): a is { icon: string; text: string } => a !== null);
 
   const poster = imageSize(product.videoPoster);

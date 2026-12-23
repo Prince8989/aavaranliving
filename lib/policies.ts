@@ -4,7 +4,7 @@ import { site } from "@/lib/site";
 
 export const POLICY_TITLES = {
   shipping: "Shipping Policy",
-  returns: "Return Policy",
+  returns: "No-Returns Policy",
   privacy: "Privacy Policy",
   terms: "Terms and Conditions",
 } as const;
@@ -24,13 +24,12 @@ If we expect to miss the delivery estimate we gave you, we will email you a new 
 
 ## Where we deliver
 
-We deliver to the United States, the United Kingdom, the European Union and India. If your country is not listed at checkout, please ask us first.
+We deliver to the United States, the United Kingdom and the European Union. If your country is not listed at checkout, please ask us first.
 
 ## Shipping cost, duties and taxes
 
 - **United States:** insured shipping and US import duties are included in the price. There is nothing more to pay on delivery.
 - **United Kingdom and European Union:** insured shipping is included. VAT and import charges are not included and may be collected from you by the courier.
-- **India:** insured delivery and GST are included in the price.
 
 ## Tracking
 
@@ -42,26 +41,22 @@ Please check your address and phone number carefully before paying. To correct a
 
 ## When it arrives
 
-If the packaging is damaged, take photographs before opening it and tell us within 7 days. See our Return Policy for what happens next.
+If the packaging is damaged, take photographs before opening it and tell us within 7 days. See our No-Returns Policy for what happens next.
 
 ## Contact
 
 ${contact}`,
-  returns: `Each carpet is made for one customer after they order. This page explains when you can cancel, and what we do if something is wrong.
+  returns: `**All sales are final. We do not accept returns or exchanges.** Every carpet is made to order in India for one customer, and sending it back is not practical. Please check your design, colours, size and address before you pay.
 
-## Cancelling an order
+## Cancelling before we start
 
-You can cancel within 48 hours of paying for a full refund. After that we begin preparing your carpet, so please write to us and we will tell you whether it can still be cancelled.
+You can cancel within 48 hours of paying for a full refund. After that we begin making your carpet and the order cannot be cancelled.
 
-If we cannot deliver by the date we gave you, you can refuse the new date and receive a full refund.
+If we cannot deliver by the date we gave you, we will offer you a new date. You can refuse it and receive a full refund.
 
-## Damaged, faulty or incorrect carpets
+## If it arrives damaged or incorrect
 
-If your carpet arrives damaged, faulty, or different from what you ordered, email us within 7 days of delivery with your order number and clear photographs. We will repair it, replace it or refund you, and we pay any return shipping.
-
-## Change of mind
-
-Because every carpet is made to order, we do not accept returns for a change of mind. This applies especially to carpets made to your own design, colours or size.
+You do not need to send the carpet back. Email us within 7 days of delivery with your order number and clear photographs of the carpet and its packaging. If it was damaged on the way, or is not what you ordered, we will put it right with a repair, a replacement or a refund.
 
 ## What is normal in a handmade carpet
 
@@ -69,11 +64,11 @@ Small differences in shade, pattern and size are part of handwork and are not fa
 
 ## Refunds
 
-We send refunds to the original payment method. Your bank may take several working days to show the money in your account.
+When a refund is due, we send it to the original payment method. Your bank may take several working days to show it.
 
 ## Your legal rights
 
-Nothing here limits the rights you have under the consumer law of the country where you live. Customers in the UK and EU may have a right to cancel within 14 days of delivery for carpets that were not customised.
+This policy does not remove any right that the consumer law of your country gives you and that cannot be waived.
 
 ## Contact
 
@@ -120,7 +115,7 @@ Every carpet is made by hand after you order it. Photographs and on-screen previ
 
 ## Prices and payment
 
-Prices are shown in the currency you select. You pay the full amount once, when you order. Payment is processed securely by our payment provider.
+All prices are in US dollars. You pay the full amount once, when you order. Payment is processed securely by our payment provider.
 
 Your order is accepted when we email you a confirmation. If we cannot accept it, for example because of a clear pricing mistake, we will tell you and refund you in full.
 
@@ -130,9 +125,9 @@ When you design a carpet or upload artwork, please check the design, colours and
 
 By uploading artwork you confirm that it is yours, or that you have permission to use it. We use it only to make your order. We may decline a design that is unlawful, offensive, copies someone else's protected work or cannot be made well as a carpet. If we do, we refund you in full.
 
-## Delivery, cancellations and returns
+## Delivery, cancellations and no returns
 
-Our Shipping Policy and Return Policy are part of these terms.
+Our Shipping Policy and No-Returns Policy are part of these terms. All sales are final and we do not accept returns.
 
 ## Our responsibility
 

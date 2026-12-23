@@ -38,6 +38,14 @@ describe("input validation", () => {
     expect(cartAddSchema.safeParse({ variantId: "v1", quantity: "2" }).success).toBe(true);
   });
 
+  it("requires a state and valid ZIP code for US delivery", () => {
+    const us = { name: "Ann Lee", line1: "1 Main St", city: "Austin", postalCode: "78701", country: "US", phone: "5125550100" };
+    const ok = (a: object) => razorpayCheckoutSchema.safeParse({ email: "a@b.co", address: a }).success;
+    expect(ok({ ...us, state: "TX" })).toBe(true);
+    expect(ok(us)).toBe(false);
+    expect(ok({ ...us, state: "TX", postalCode: "787" })).toBe(false);
+  });
+
   it("requires a phone and full address for Indian checkout", () => {
     const address = { name: "Asha Rao", line1: "12 MG Road", city: "Bengaluru", postalCode: "560001", country: "IN" };
     expect(razorpayCheckoutSchema.safeParse({ email: "a@b.co", address }).success).toBe(false);

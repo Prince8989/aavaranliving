@@ -241,8 +241,8 @@ export function CarpetDesigner({
           </div>
           {message && <p role="alert" className="mt-4 text-sm text-red-800">{message}</p>}
           <p className="mt-5 text-sm text-muted">
-            This carpet is made only for you, so it can&apos;t be returned for a change of mind. If it arrives damaged or not as ordered, we put it right. See our{" "}
-            <Link href="/policies/returns" className="underline underline-offset-4">Return Policy</Link>.
+            <strong className="font-medium text-ink">All sales are final.</strong> This carpet is made only for you, so we don&apos;t accept returns. See our{" "}
+            <Link href="/policies/returns" className="underline underline-offset-4">No-Returns Policy</Link>.
           </p>
         </div>
       </div>

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { site } from "@/lib/site";
 import { getCollectionsWithProducts } from "@/lib/catalog";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
-import { CurrencySelector } from "./CurrencySelector";
 import { ConsentSettingsLink } from "@/components/consent/ConsentBanner";
 
 const HOUSE = [
@@ -15,7 +14,7 @@ const HOUSE = [
 const CARE = [
   { href: "/track", label: "Track Your Order" },
   { href: "/policies/shipping", label: "Shipping Policy" },
-  { href: "/policies/returns", label: "Return Policy" },
+  { href: "/policies/returns", label: "No-Returns Policy" },
   { href: "/policies/privacy", label: "Privacy Policy" },
   { href: "/policies/terms", label: "Terms and Conditions" },
   { href: "/account", label: "Account" },
@@ -103,7 +102,6 @@ export async function Footer() {
               </a>
             )}
             <ConsentSettingsLink />
-            <CurrencySelector light />
           </div>
         </div>
       </div>

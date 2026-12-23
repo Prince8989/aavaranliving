@@ -159,10 +159,10 @@ export function CheckoutPanel({ userEmail, providers }: { userEmail?: string | n
         </p>
       )}
       <p className="text-xs leading-relaxed text-muted">
-        By paying you accept our{" "}
+        <strong className="font-medium text-ink">All sales are final. We do not accept returns.</strong> By paying you accept our{" "}
         <Link href="/policies/terms" className="underline underline-offset-2">Terms</Link>,{" "}
         <Link href="/policies/shipping" className="underline underline-offset-2">Shipping Policy</Link> and{" "}
-        <Link href="/policies/returns" className="underline underline-offset-2">Return Policy</Link>.
+        <Link href="/policies/returns" className="underline underline-offset-2">No-Returns Policy</Link>.
       </p>
       <PaymentMethods currency={cart.currency} className="border-t border-ink/10 pt-6" />
       <p className="text-xs leading-relaxed text-muted">

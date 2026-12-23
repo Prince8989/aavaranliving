@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { HEADER_LEFT, HEADER_RIGHT, NAV } from "./nav";
-import { CurrencySelector } from "./CurrencySelector";
 import { useCart } from "@/components/cart/CartProvider";
 
 function Logo({ light }: { light?: boolean }) {
@@ -105,9 +104,6 @@ export function Header() {
               ))}
             </ul>
           </nav>
-          <div className="hidden sm:block">
-            <CurrencySelector light={overlay} />
-          </div>
           <button type="button" className={iconBtn} aria-label="Search" onClick={() => searchRef.current?.showModal()}>
             <Icon d={ICONS.search} label="Search" />
           </button>
@@ -150,9 +146,6 @@ export function Header() {
               </li>
             </ul>
           </nav>
-          <div className="mt-auto border-t border-ink/10 pt-6">
-            <CurrencySelector />
-          </div>
         </div>
       </dialog>
 

@@ -2,7 +2,6 @@ import type { Currency } from "@/lib/generated/prisma/enums";
 
 export const CURRENCIES = ["USD", "GBP", "EUR", "INR"] as const satisfies readonly Currency[];
 export const DEFAULT_CURRENCY: Currency = "USD";
-export const CURRENCY_COOKIE = "aav_currency";
 export const SHIP_COUNTRY_COOKIE = "aav_ship_to";
 
 export const CURRENCY_META: Record<Currency, { symbol: string; label: string; locale: string }> = {
@@ -28,7 +27,8 @@ export const COUNTRY_NAMES: Record<string, string> = {
   SI: "Slovenia", ES: "Spain", SE: "Sweden",
 };
 
-export const SHIPPABLE_COUNTRIES = Object.keys(COUNTRY_NAMES).sort((a, b) =>
+/** Countries we deliver to. India is named above only so past orders display correctly. */
+export const SHIPPABLE_COUNTRIES = Object.keys(COUNTRY_NAMES).filter((c) => c !== "IN").sort((a, b) =>
   COUNTRY_NAMES[a].localeCompare(COUNTRY_NAMES[b])
 );
 
@@ -40,17 +40,6 @@ export function zoneForCountry(country: string | null | undefined): Zone | null 
   if (c === "IN") return "IN";
   if ((EU_COUNTRIES as readonly string[]).includes(c)) return "EU";
   return null;
-}
-
-/** Suggested currency for a visitor's country. Used only as a default; the visitor can always change it. */
-export function suggestedCurrency(country: string | null | undefined): Currency {
-  const zone = zoneForCountry(country);
-  return zone === "UK" ? "GBP" : zone === "EU" ? "EUR" : zone === "IN" ? "INR" : "USD";
-}
-
-export function parseCurrency(value: string | null | undefined): Currency {
-  const v = value?.toUpperCase();
-  return (CURRENCIES as readonly string[]).includes(v ?? "") ? (v as Currency) : DEFAULT_CURRENCY;
 }
 
 export function isCountryCode(value: string | null | undefined): value is string {

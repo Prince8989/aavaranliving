@@ -6,7 +6,7 @@ import { saveContentAction } from "../actions";
 
 const POLICIES = [
   { key: "policy-shipping", label: "Shipping Policy" },
-  { key: "policy-returns", label: "Return Policy" },
+  { key: "policy-returns", label: "No-Returns Policy" },
   { key: "policy-privacy", label: "Privacy Policy" },
   { key: "policy-terms", label: "Terms and Conditions" },
 ];

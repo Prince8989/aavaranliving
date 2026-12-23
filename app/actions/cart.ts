@@ -8,9 +8,9 @@ import { createCustomVariant } from "@/lib/custom-variant";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/security";
 import { storeImage, UploadError } from "@/lib/storage";
-import { CURRENCY_COOKIE, SHIP_COUNTRY_COOKIE } from "@/lib/markets";
+import { SHIP_COUNTRY_COOKIE } from "@/lib/markets";
 import { getCurrency, getShipCountry } from "@/lib/preferences";
-import { cartAddSchema, cartUpdateSchema, currencySchema, shipCountrySchema } from "@/lib/validation";
+import { cartAddSchema, cartUpdateSchema, shipCountrySchema } from "@/lib/validation";
 
 type Result = { ok: true; cart: CartView } | { ok: false; error: string; cart?: CartView };
 
@@ -66,13 +66,6 @@ export async function removeCartItemAction(itemId: string): Promise<Result> {
   if (!id || typeof itemId !== "string") return { ok: false, error: "Invalid request." };
   await removeCartItem(id, itemId);
   return { ok: true, cart: await view() };
-}
-
-export async function setCurrencyAction(currency: string): Promise<Result> {
-  const parsed = currencySchema.safeParse(currency);
-  if (!parsed.success) return { ok: false, error: "Unsupported currency." };
-  (await cookies()).set(CURRENCY_COOKIE, parsed.data, { ...cookieOpts, httpOnly: false, maxAge: 60 * 60 * 24 * 365 });
-  return { ok: true, cart: await loadCart(await cartId(), parsed.data, await getShipCountry()) };
 }
 
 export async function setShipCountryAction(country: string): Promise<Result> {

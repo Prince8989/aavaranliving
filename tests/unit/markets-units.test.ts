@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { isCountryCode, parseCurrency, suggestedCurrency, zoneForCountry } from "@/lib/markets";
+import { isCountryCode, SHIPPABLE_COUNTRIES, zoneForCountry } from "@/lib/markets";
 import { areaM2, cmToFeetInches, feetToCm, formatDimensions, formatWeight } from "@/lib/units";
 import { assertKeyAllowed, isLiveKey, providerForCurrency } from "@/lib/payments/config";
 
@@ -13,18 +13,11 @@ describe("markets", () => {
     expect(zoneForCountry(null)).toBeNull();
   });
 
-  it("suggests a currency but never forces one", () => {
-    expect(suggestedCurrency("FR")).toBe("EUR");
-    expect(suggestedCurrency("GB")).toBe("GBP");
-    expect(suggestedCurrency("IN")).toBe("INR");
-    expect(suggestedCurrency("JP")).toBe("USD");
-  });
-
-  it("only accepts supported currencies and countries", () => {
-    expect(parseCurrency("gbp")).toBe("GBP");
-    expect(parseCurrency("JPY")).toBe("USD");
+  it("delivers to the US, UK and EU only", () => {
     expect(isCountryCode("NL")).toBe(true);
     expect(isCountryCode("XX")).toBe(false);
+    expect(isCountryCode("IN")).toBe(false);
+    expect(SHIPPABLE_COUNTRIES).toContain("US");
   });
 });
 

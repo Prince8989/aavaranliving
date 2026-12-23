@@ -1,12 +1,11 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
-import { CURRENCY_COOKIE, SHIP_COUNTRY_COOKIE, isCountryCode, parseCurrency, suggestedCurrency } from "@/lib/markets";
+import { DEFAULT_CURRENCY, SHIP_COUNTRY_COOKIE, isCountryCode } from "@/lib/markets";
+import type { Currency } from "@/lib/generated/prisma/enums";
 
-/** Visitor's chosen currency (cookie), falling back to a geo-suggested default. */
-export async function getCurrency() {
-  const c = (await cookies()).get(CURRENCY_COOKIE)?.value;
-  if (c) return parseCurrency(c);
-  return suggestedCurrency((await headers()).get("x-vercel-ip-country"));
+/** The store sells in US dollars only, wherever the visitor is. */
+export async function getCurrency(): Promise<Currency> {
+  return DEFAULT_CURRENCY;
 }
 
 export async function getShipCountry(): Promise<string | null> {

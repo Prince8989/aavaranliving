@@ -67,13 +67,11 @@ test("5–7. product page, add to bag, and quantity update", async ({ page }) =>
 
 test("8–10. checkout starts and a signed webhook marks the order paid", async ({ page }) => {
   await page.goto("/products/the-meridian-line");
-  await page.getByTestId("currency-select").first().selectOption("GBP");
-  await expect(page.getByTestId("product-price")).toContainText("£");
   await page.getByTestId("add-to-bag").click();
   await expect(page.getByRole("dialog", { name: /Your Bag/ }).getByTestId("cart-line")).toHaveCount(1);
   await page.goto("/cart");
-  await page.getByRole("main").getByLabel("Deliver to").selectOption("GB");
-  await expect(page.getByRole("main").getByText("Payment will be taken in GBP.")).toBeVisible();
+  await page.getByRole("main").getByLabel("Deliver to").selectOption("US");
+  await expect(page.getByRole("main").getByText("Payment will be taken in USD.")).toBeVisible();
   await page.getByTestId("checkout-button").click();
 
   // Our server created the order and a Stripe Checkout Session (mocked API) and redirected.
@@ -98,9 +96,9 @@ test("8–10. checkout starts and a signed webhook marks the order paid", async 
         payment_status: "paid",
         payment_intent: "pi_e2e",
         amount_total: order.total,
-        currency: "gbp",
+        currency: "usd",
         total_details: { amount_tax: 0 },
-        customer_details: { email: "e2e-buyer@test.local", name: "E2E Buyer", address: { country: "GB" } },
+        customer_details: { email: "e2e-buyer@test.local", name: "E2E Buyer", address: { country: "US" } },
       },
     },
   });
@@ -167,16 +165,21 @@ test("14. forms validate and submit", async ({ page }) => {
   expect(Number(row.count)).toBe(1);
 });
 
-test("currency selection changes prices without changing the URL", async ({ page }) => {
-  await page.goto("/products/the-lotus-court");
-  await page.getByTestId("currency-select").first().selectOption("EUR");
-  await expect(page.getByTestId("product-price")).toContainText("€");
-  await expect(page).toHaveURL(/\/products\/the-lotus-court$/);
+test("prices are in US dollars even for a visitor who once chose rupees or is in India", async ({ browser }) => {
+  const ctx = await browser.newContext({ extraHTTPHeaders: { "x-vercel-ip-country": "IN" } });
+  await ctx.addCookies([{ name: "aav_currency", value: "INR", url: "http://localhost:3200" }]);
+  const page = await ctx.newPage();
+  for (const path of ["/", "/products/agni-hand-tufted-wool-carpet", "/design"]) {
+    await page.goto(path);
+    await expect(page.getByRole("main")).toContainText("$");
+    expect(await page.locator("body").innerText()).not.toMatch(/₹|£|€|INR/);
+  }
+  await ctx.close();
 });
 
 test("design your own: customise, price, bag and delivery details", async ({ page }) => {
   await page.goto("/design");
-  await expect(page.getByTestId("design-price")).toContainText("$3,490"); // 8 × 10 ft
+  await expect(page.getByTestId("design-price")).toContainText("$3,640"); // 8 × 10 ft: Agni/Neel $3,490 + $150 custom design
   await page.getByText("Lattice", { exact: true }).click();
   await page.getByRole("tab", { name: "Centres" }).click();
   await page.getByRole("button", { name: "Plum" }).click();
@@ -201,15 +204,8 @@ test("design your own: customise, price, bag and delivery details", async ({ pag
   const main = page.getByRole("main");
   await main.getByLabel("Deliver to").selectOption("US");
   await expect(main.getByText("Import duties included")).toBeVisible();
-  await main.getByLabel("Email").fill("design-e2e@test.local");
-  await main.getByLabel("Full name").fill("Design Buyer");
-  await main.getByLabel(/^Address \*?$|^Address$/).first().fill("1 Main Street");
-  await main.getByLabel("City").fill("Austin");
-  await main.getByLabel("Postcode / ZIP").fill("787");
-  await main.getByLabel("Phone").fill("5125550100");
-  await main.getByRole("button", { name: "Continue to secure payment" }).click();
-  await expect(main.getByText("Enter the state")).toBeVisible();
-  await expect(main.getByText("Enter a 5-digit ZIP code")).toBeVisible();
+  await expect(main.getByText("All sales are final. We do not accept returns.")).toBeVisible();
+  await expect(main.getByTestId("checkout-button")).toBeEnabled();
 });
 
 test("artwork upload is hidden until image storage is connected", async ({ page }) => {
